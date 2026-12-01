@@ -1,0 +1,209 @@
+.gitignore
+  s_3d75e918ecfd11::t_77f72d2011f3bb 1-18
+backend/TaskFlow.Api/Properties/launchSettings.json
+  s_3d75e918ecfd11::t_4e554ea3db120f 1-23
+backend/TaskFlow.Api/TaskFlow.Api.csproj
+  s_3d75e918ecfd11::t_d14914c07876b5 1-23
+backend/TaskFlow.Core/Entities/Entities.cs
+  s_3d75e918ecfd11::t_21fe619e174b79 1-130
+backend/TaskFlow.Core/Enums/Enums.cs
+  s_3d75e918ecfd11::t_bdac7fcbbd6546 1-7
+backend/TaskFlow.Core/TaskFlow.Core.csproj
+  s_3d75e918ecfd11::t_098065875eb805 1-9
+backend/TaskFlow.Infrastructure/Migrations/20261201085656_InitialCreate.Designer.cs
+  s_3d75e918ecfd11::t_f8f6f3974aeeb7 1-572
+backend/TaskFlow.Infrastructure/Migrations/20261201085656_InitialCreate.cs
+  s_3d75e918ecfd11::t_3ad5448533a153 1-461
+backend/TaskFlow.Infrastructure/Migrations/AppDbContextModelSnapshot.cs
+  s_3d75e918ecfd11::t_cd4659a44f5b5a 1-569
+backend/TaskFlow.Infrastructure/TaskFlow.Infrastructure.csproj
+  s_3d75e918ecfd11::t_aba244cd624ad9 1-24
+backend/TaskFlow.Tests/TaskFlow.Tests.csproj
+  s_3d75e918ecfd11::t_4d90aa19602558 1-29
+backend/TaskFlow.slnx
+  s_3d75e918ecfd11::t_f7665d43d1e398 1-6
+frontend/.editorconfig
+  s_3d75e918ecfd11::t_0b054994b8e042 1-17
+frontend/.gitignore
+  s_3d75e918ecfd11::t_8f4b5b1c03cd50 1-44
+frontend/.prettierrc
+  s_3d75e918ecfd11::t_1b236d65081178 1-12
+frontend/package-lock.json
+  s_3d75e918ecfd11::t_fdeaae5c47d6bd 1-7725
+frontend/src/environments/environment.production.ts
+  s_3d75e918ecfd11::t_d9c042cd39a222 1-10
+frontend/src/main.ts
+  s_3d75e918ecfd11::t_94eae6e65b12d6 1-6
+frontend/tsconfig.app.json
+  s_3d75e918ecfd11::t_e786e2971b1ce0 1-14
+frontend/tsconfig.json
+  s_3d75e918ecfd11::t_4c3c5122ba1fdf 1-31
+frontend/tsconfig.spec.json
+  s_3d75e918ecfd11::t_125fc91681cb40 1-14
+.github/workflows/ci.yml
+  s_3d75e918ecfd11::t_6495d48fb52885 1-33
+README.md
+  s_3d75e918ecfd11::t_c6d9cbf6485947 1-227
+backend/.dockerignore
+  s_3d75e918ecfd11::t_9b2939d7af328b 1-6
+backend/Dockerfile
+  s_3d75e918ecfd11::t_3dd71139d9dc7f 1-27
+backend/TaskFlow.Api/Controllers/ApiControllerBase.cs
+  s_3d75e918ecfd11::t_c3a01b8ad496e6 1-25
+backend/TaskFlow.Api/Controllers/AuthController.cs
+  s_3d75e918ecfd11::t_c24979f7b0cd59 1-76
+backend/TaskFlow.Api/Controllers/IssueOrdering.cs
+  s_3d75e918ecfd11::t_73cd7d26a8917d 1-29
+backend/TaskFlow.Api/Controllers/IssuesController.cs
+  s_3d75e918ecfd11::t_d458f6c3dafbb6 1-291
+backend/TaskFlow.Api/Controllers/ProjectsController.cs
+  s_3d75e918ecfd11::t_5d8e7c14d25aa8 1-85
+backend/TaskFlow.Api/Controllers/SprintsController.cs
+  s_3d75e918ecfd11::t_1153f62775328c 1-135
+backend/TaskFlow.Api/Controllers/UsersController.cs
+  s_3d75e918ecfd11::t_8a44ca67b446a5 1-18
+backend/TaskFlow.Api/Controllers/WorkItemsController.cs
+  s_3d75e918ecfd11::t_82174f41b3aec6 1-97
+backend/TaskFlow.Api/Program.cs
+  s_3d75e918ecfd11::t_3962458ad9ba7a 1-90
+backend/TaskFlow.Api/appsettings.Development.json
+  s_3d75e918ecfd11::t_a57b0a93266ae9 1-14
+backend/TaskFlow.Api/appsettings.json
+  s_3d75e918ecfd11::t_74a28b36307a0e 1-25
+backend/TaskFlow.Core/Dtos/AuthDtos.cs
+  s_3d75e918ecfd11::t_dff88814f7a8cc 1-17
+backend/TaskFlow.Core/Dtos/BoardDtos.cs
+  s_3d75e918ecfd11::t_93384d4d412b30 1-25
+backend/TaskFlow.Core/Dtos/IssueDtos.cs
+  s_3d75e918ecfd11::t_086acb60da9a9f 1-58
+backend/TaskFlow.Core/Dtos/WorkItemDtos.cs
+  s_3d75e918ecfd11::t_caefe2671e2694 1-14
+backend/TaskFlow.Infrastructure/Data/AppDbContext.cs
+  s_3d75e918ecfd11::t_a7f7c960a0002c 1-118
+backend/TaskFlow.Infrastructure/Data/DbSeeder.cs
+  s_3d75e918ecfd11::t_22926c1462caf7 1-73
+backend/TaskFlow.Infrastructure/Services/JwtTokenService.cs
+  s_3d75e918ecfd11::t_8cd0719c456340 1-40
+backend/TaskFlow.Tests/AuthTests.cs
+  s_3d75e918ecfd11::t_810e62f31c8845 1-130
+backend/TaskFlow.Tests/DeploymentTests.cs
+  s_3d75e918ecfd11::t_97234150f9ac00 1-108
+backend/TaskFlow.Tests/Infrastructure/ApiFactory.cs
+  s_3d75e918ecfd11::t_f49772c6e5b0d5 1-58
+backend/TaskFlow.Tests/Infrastructure/ApiHelpers.cs
+  s_3d75e918ecfd11::t_1e216a45714831 1-72
+backend/TaskFlow.Tests/IssueCommandTests.cs
+  s_3d75e918ecfd11::t_58cf02f1941846 1-389
+backend/TaskFlow.Tests/IssueQueryTests.cs
+  s_3d75e918ecfd11::t_837ba9326d6647 1-219
+backend/TaskFlow.Tests/JwtTokenServiceTests.cs
+  s_3d75e918ecfd11::t_732eca422f7013 1-63
+backend/TaskFlow.Tests/ProjectTests.cs
+  s_3d75e918ecfd11::t_3b4cf0d162673d 1-105
+backend/TaskFlow.Tests/SprintTests.cs
+  s_3d75e918ecfd11::t_28a6be30ae239f 1-261
+backend/TaskFlow.Tests/WorkItemTests.cs
+  s_3d75e918ecfd11::t_9afd88d6b5c07e 1-238
+docker-compose.yml
+  s_3d75e918ecfd11::t_12bf447530063b 1-25
+docs/INTERVIEW_NOTES.md
+  s_3d75e918ecfd11::t_337ea15d71f48f 1-128
+frontend/angular.json
+  s_3d75e918ecfd11::t_141f342cb669bf 1-84
+frontend/package.json
+  s_3d75e918ecfd11::t_337d07016a86e4 1-34
+frontend/scripts/set-api-url.mjs
+  s_3d75e918ecfd11::t_aca98c3fea0ad3 1-23
+frontend/src/app/app.config.ts
+  s_3d75e918ecfd11::t_20c1d47b0ac896 1-17
+frontend/src/app/app.routes.ts
+  s_3d75e918ecfd11::t_6655b97619f738 1-27
+frontend/src/app/app.spec.ts
+  s_3d75e918ecfd11::t_556cc9736cc15c 1-23
+frontend/src/app/app.ts
+  s_3d75e918ecfd11::t_6f14e7bde8ca60 1-9
+frontend/src/app/core/api.ts
+  s_3d75e918ecfd11::t_b79127b1c9f50f 1-3
+frontend/src/app/core/auth.guard.spec.ts
+  s_3d75e918ecfd11::t_4caccfa234092d 1-44
+frontend/src/app/core/auth.guard.ts
+  s_3d75e918ecfd11::t_689a93c93fd60a 1-13
+frontend/src/app/core/auth.interceptor.spec.ts
+  s_3d75e918ecfd11::t_2fbe087595a909 1-65
+frontend/src/app/core/auth.interceptor.ts
+  s_3d75e918ecfd11::t_9f772d7725f0bc 1-20
+frontend/src/app/core/auth.service.spec.ts
+  s_3d75e918ecfd11::t_12366c5457be6c 1-105
+frontend/src/app/core/auth.service.ts
+  s_3d75e918ecfd11::t_9060c4cc14c0ca 1-76
+frontend/src/app/core/board.service.ts
+  s_3d75e918ecfd11::t_2d5a42a929ef26 1-68
+frontend/src/app/core/dates.spec.ts
+  s_3d75e918ecfd11::t_d22c12b1a9856a 1-44
+frontend/src/app/core/dates.ts
+  s_3d75e918ecfd11::t_1cafb793b97e4d 1-45
+frontend/src/app/core/duration.spec.ts
+  s_3d75e918ecfd11::t_893125bcb2c58f 1-50
+frontend/src/app/core/duration.ts
+  s_3d75e918ecfd11::t_60115e77961694 1-26
+frontend/src/app/core/issue.service.spec.ts
+  s_3d75e918ecfd11::t_d507af636325c8 1-86
+frontend/src/app/core/issue.service.ts
+  s_3d75e918ecfd11::t_f312d827482cb6 1-87
+frontend/src/app/core/models.ts
+  s_3d75e918ecfd11::t_fc0457b38c279c 1-97
+frontend/src/app/core/shell.ts
+  s_3d75e918ecfd11::t_17e53434e769cf 1-61
+frontend/src/app/core/timesheet.service.ts
+  s_3d75e918ecfd11::t_3dc9d3c9f74a96 1-53
+frontend/src/app/features/auth/auth-form.scss
+  s_3d75e918ecfd11::t_7b4ba82afd1c2e 1-19
+frontend/src/app/features/auth/login.spec.ts
+  s_3d75e918ecfd11::t_30de277323f179 1-86
+frontend/src/app/features/auth/login.ts
+  s_3d75e918ecfd11::t_27271de1c3ff21 1-53
+frontend/src/app/features/auth/register.ts
+  s_3d75e918ecfd11::t_0c6a954d9bfba2 1-64
+frontend/src/app/features/board/board.spec.ts
+  s_3d75e918ecfd11::t_af33b62fbf872d 1-234
+frontend/src/app/features/board/board.ts
+  s_3d75e918ecfd11::t_6007ca9d4f0a2f 1-524
+frontend/src/app/features/issues/create-issue-dialog.ts
+  s_3d75e918ecfd11::t_4a1b22e7ee92ae 1-182
+frontend/src/app/features/issues/issue-detail.ts
+  s_3d75e918ecfd11::t_71ec46ad41ff8a 1-318
+frontend/src/app/features/issues/issue-list.ts
+  s_3d75e918ecfd11::t_c3c38f238e4737 1-229
+frontend/src/app/features/timesheets/log-time-dialog.spec.ts
+  s_3d75e918ecfd11::t_ce7703a567592e 1-141
+frontend/src/app/features/timesheets/log-time-dialog.ts
+  s_3d75e918ecfd11::t_7c4d4d1b5543b0 1-169
+frontend/src/app/features/timesheets/timesheets.spec.ts
+  s_3d75e918ecfd11::t_14e549127c83fb 1-185
+frontend/src/app/features/timesheets/timesheets.ts
+  s_3d75e918ecfd11::t_bfb44796c0ec14 1-318
+frontend/src/environments/environment.ts
+  s_3d75e918ecfd11::t_8b672b3534bc1d 1-6
+frontend/src/index.html
+  s_3d75e918ecfd11::t_41038ab7fa03e3 1-15
+frontend/src/styles.scss
+  s_3d75e918ecfd11::t_7754853de5d3ab 1-48
+vercel.json
+  s_3d75e918ecfd11::t_e23ae36ba7d910 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "0c3edb4e6bfc5d31abc0a16955e89cb67d03d30e",
+  "prompts": {},
+  "sessions": {
+    "s_3d75e918ecfd11": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c2311dc9-7261-436a-a989-2b063300222b",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "keerthiyallampalli <keerthi.yallampalli@gmail.com>"
+    }
+  }
+}
