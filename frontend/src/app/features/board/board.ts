@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { BoardData, BoardService, Burndown } from '../../core/board.service';
 import { formatDuration } from '../../core/duration';
 import { ProjectService } from '../../core/issue.service';
@@ -42,7 +42,7 @@ const SIZE_LABELS = ['S', 'M', 'L', 'XL'];
 
 @Component({
   selector: 'app-board',
-  imports: [FormsModule, DatePipe, CdkDropListGroup, CdkDropList, CdkDrag, CreateIssueDialog],
+  imports: [FormsModule, DatePipe, RouterLink, CdkDropListGroup, CdkDropList, CdkDrag, CreateIssueDialog],
   template: `
     <div class="page">
       <header class="top">
@@ -126,7 +126,15 @@ const SIZE_LABELS = ['S', 'M', 'L', 'XL'];
             </div>
           }
         }
-        @if (!lanes().length && !loading()) { <p class="muted pad">No sprint selected.</p> }
+        @if (!lanes().length && !loading()) {
+          @if (projectsLoaded() && !projects().length) {
+            <p class="muted pad">You are not a member of any project yet. <a routerLink="/issues">Create one from the Issues page</a> to get a board.</p>
+          } @else if (projectsLoaded() && !sprints().length) {
+            <p class="muted pad">This project has no sprints yet. Use <strong>New sprint</strong> above to create the first one.</p>
+          } @else {
+            <p class="muted pad">No sprint selected.</p>
+          }
+        }
       </div>
 
       @if (selected().size > 0) {
@@ -250,6 +258,7 @@ export class Board implements OnInit {
   protected fmt = formatDuration;
 
   protected projects = signal<Project[]>([]);
+  protected projectsLoaded = signal(false);
   protected projectId = signal<number | null>(null);
   protected sprints = signal<Sprint[]>([]);
   protected sprintId = signal<number | null>(null);
@@ -342,6 +351,7 @@ export class Board implements OnInit {
   ngOnInit(): void {
     this.projectApi.projects().subscribe((ps) => {
       this.projects.set(ps);
+      this.projectsLoaded.set(true);
       if (ps.length) this.onProject(ps[0].id);
     });
   }

@@ -12,7 +12,9 @@ drag-and-drop board, and log time on a timesheet. Built with **ASP.NET Core 9**,
 ## Features
 
 - **Accounts:** register and sign in with JWT; the app shell and every page are behind a route guard.
-- **Projects:** each project has a key (e.g. `ATHENA`), members, a board and sprints. Issue IDs are per project (`ATHENA-12`).
+- **Projects:** create one from the Issues page (**+ New**). Each project has a key (e.g. `ATHENA`), members, a board
+  and sprints; issue IDs are per project (`ATHENA-12`). A newly registered user starts with no project and is guided to
+  create one. Adding other people to a project is currently API-only (`POST /api/projects/{id}/members/{userId}`).
 - **Issues:** create (dialog), edit, comment, star and delete. The list has saved searches
   (*Assigned to me*, *Reported by me*, *Commented by me*, *Starred*), project and state filters, text/ID
   search, sorting and paging.
@@ -140,7 +142,7 @@ production builds call `/api` on their own origin (`environment.production.ts`).
 
 ```
 cd backend  && dotnet test TaskFlow.Tests          # 132 tests, ~15 s, no MySQL needed
-cd frontend && npm test -- --watch=false           # 105 tests, ~5 s
+cd frontend && npm test -- --watch=false           # 126 tests, ~5 s
 ```
 
 - **Backend:** integration tests start the real API in-process against an in-memory SQLite database seeded

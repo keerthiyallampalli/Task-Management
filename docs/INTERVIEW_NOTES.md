@@ -8,7 +8,7 @@ the file while you answer. Say "I would" for things that are not built (see the 
 > TaskFlow is a small Jira/YouTrack-style tool I built with ASP.NET Core, Angular and MySQL. Users sign in,
 > create and search issues, plan work on a sprint board with drag-and-drop and swimlanes, and log time on a
 > weekly timesheet. The API is layered (Core, Infrastructure, Api), uses EF Core code-first migrations and JWT
-> auth, and every project's data is limited to its members. I wrote 126 backend and 105 frontend tests, and the
+> auth, and every project's data is limited to its members. I wrote 132 backend and 126 frontend tests, and the
 > tests caught a real sorting bug, which I can walk you through.
 
 ## 2. Architecture in one minute

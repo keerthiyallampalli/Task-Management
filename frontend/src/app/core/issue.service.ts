@@ -73,6 +73,10 @@ export class ProjectService {
     return this.http.get<Project[]>(`${API_URL}/projects`);
   }
 
+  create(key: string, name: string, description: string | null): Observable<Project> {
+    return this.http.post<Project>(`${API_URL}/projects`, { key, name, description });
+  }
+
   users(): Observable<UserSummary[]> {
     return this.http.get<UserSummary[]>(`${API_URL}/users`);
   }

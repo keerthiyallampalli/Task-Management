@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { IssueService, ProjectService } from '../../core/issue.service';
 import { ISSUE_STATES, IssueListItem, IssueState, Project, STATE_LABELS } from '../../core/models';
+import { CreateProjectDialog } from '../projects/create-project-dialog';
 import { CreateIssueDialog } from './create-issue-dialog';
 
 interface Preset {
@@ -21,7 +22,7 @@ const PRESETS: Preset[] = [
 
 @Component({
   selector: 'app-issue-list',
-  imports: [FormsModule, RouterLink, CreateIssueDialog],
+  imports: [FormsModule, RouterLink, CreateIssueDialog, CreateProjectDialog],
   template: `
     <div class="layout">
       <aside class="side">
@@ -29,7 +30,7 @@ const PRESETS: Preset[] = [
         @for (p of presets; track p.id) {
           <button class="preset" [class.active]="preset().id === p.id" (click)="selectPreset(p)">{{ p.label }}</button>
         }
-        <h3>Projects</h3>
+        <h3 class="proj-head">Projects <button class="add" (click)="showCreateProject.set(true)" aria-label="New project">+ New</button></h3>
         <button class="preset" [class.active]="projectId() === null" (click)="setProject(null)">All projects</button>
         @for (pr of projects(); track pr.id) {
           <button class="preset" [class.active]="projectId() === pr.id" (click)="setProject(pr.id)">
@@ -44,7 +45,8 @@ const PRESETS: Preset[] = [
             <h1>Issues <span class="total">{{ total() }}</span></h1>
             <div class="sub">{{ preset().label }}</div>
           </div>
-          <button class="btn primary" (click)="showCreate.set(true)" [disabled]="!projects().length">New issue</button>
+          <button class="btn primary" (click)="showCreate.set(true)" [disabled]="!projects().length"
+                  [title]="projects().length ? '' : 'Create a project first'">New issue</button>
         </header>
 
         <div class="filters">
@@ -82,7 +84,19 @@ const PRESETS: Preset[] = [
                   <td>{{ i.sprintName ?? '—' }}</td>
                 </tr>
               } @empty {
-                <tr><td colspan="7" class="empty">{{ loading() ? 'Loading…' : 'No issues match this search.' }}</td></tr>
+                <tr>
+                  <td colspan="7" class="empty">
+                    @if (loading()) {
+                      Loading…
+                    } @else if (projectsLoaded() && !projects().length) {
+                      <p class="empty-title">You are not a member of any project yet.</p>
+                      <p>Create a project to start adding issues, planning sprints and logging time.</p>
+                      <button class="btn primary" (click)="showCreateProject.set(true)">Create your first project</button>
+                    } @else {
+                      No issues match this search.
+                    }
+                  </td>
+                </tr>
               }
             </tbody>
           </table>
@@ -98,6 +112,10 @@ const PRESETS: Preset[] = [
       </section>
     </div>
 
+    @if (showCreateProject()) {
+      <app-create-project-dialog (closed)="showCreateProject.set(false)" (created)="onProjectCreated($event)" />
+    }
+
     @if (showCreate()) {
       <app-create-issue-dialog
         [projects]="projects()"
@@ -111,6 +129,11 @@ const PRESETS: Preset[] = [
     .side { padding: 20px 14px; border-right: 1px solid #2b2a3a; background: #1f1e2b; }
     .side h3 { margin: 18px 8px 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #8b87a8; }
     .side h3:first-child { margin-top: 0; }
+    .proj-head { display: flex; justify-content: space-between; align-items: center; }
+    .add { background: none; border: 1px solid #4a4766; border-radius: 6px; color: #cfc8ff; font-size: 11px; padding: 2px 8px; cursor: pointer; text-transform: none; letter-spacing: 0; }
+    .add:hover { background: rgba(255,255,255,.08); }
+    .empty-title { font-size: 16px; color: #e8e6f2; margin: 0 0 6px; }
+    .empty p { margin: 0 0 14px; }
     .preset { display: flex; justify-content: space-between; width: 100%; text-align: left; padding: 9px 10px; margin: 2px 0;
       border: 0; border-radius: 8px; background: none; color: #d6d2ee; font-size: 14px; cursor: pointer; }
     .preset:hover { background: rgba(255,255,255,.05); }
@@ -162,6 +185,8 @@ export class IssueList implements OnInit {
   protected loading = signal(false);
   protected error = signal('');
   protected showCreate = signal(false);
+  protected showCreateProject = signal(false);
+  protected projectsLoaded = signal(false);
 
   protected preset = signal<Preset>(PRESETS[0]);
   protected projectId = signal<number | null>(null);
@@ -178,8 +203,17 @@ export class IssueList implements OnInit {
   };
 
   ngOnInit(): void {
-    this.projectApi.projects().subscribe((p) => this.projects.set(p));
+    this.projectApi.projects().subscribe({
+      next: (p) => { this.projects.set(p); this.projectsLoaded.set(true); },
+      error: () => this.projectsLoaded.set(true),
+    });
     this.load();
+  }
+
+  protected onProjectCreated(project: Project): void {
+    this.showCreateProject.set(false);
+    this.projects.update((list) => [...list, project].sort((a, b) => a.name.localeCompare(b.name)));
+    this.setProject(project.id);
   }
 
   protected selectPreset(p: Preset): void { this.preset.set(p); this.page.set(1); this.load(); }
