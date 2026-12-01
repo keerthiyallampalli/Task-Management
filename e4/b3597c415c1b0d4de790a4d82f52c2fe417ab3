@@ -1,0 +1,49 @@
+frontend/src/app/features/projects/create-project-dialog.spec.ts
+  s_3d75e918ecfd11::t_4ee31c528bace5 1-107
+frontend/src/app/core/issue.service.ts
+  s_3d75e918ecfd11::t_122bea9ed06c88 76-79
+frontend/src/app/features/issues/issue-list.spec.ts
+  s_3d75e918ecfd11::t_813d9baa688e78 1-77
+README.md
+  s_3d75e918ecfd11::t_a7e212e1f2c902 145
+  s_3d75e918ecfd11::t_417499894a7e8c 15-17
+frontend/src/app/features/board/board-empty.spec.ts
+  s_3d75e918ecfd11::t_dd4597ec386888 1-45
+frontend/src/app/features/board/board.ts
+  s_3d75e918ecfd11::t_d60b2aa2ffa774 45
+  s_3d75e918ecfd11::t_9adb8565aa87b5 129-137
+  s_3d75e918ecfd11::t_ea7edb114b8733 6
+  s_3d75e918ecfd11::t_171753b5da64ef 261
+  s_3d75e918ecfd11::t_04330850489e6a 354
+frontend/src/app/features/issues/issue-list.ts
+  s_3d75e918ecfd11::t_4e0d26a89fc9e6 6
+  s_3d75e918ecfd11::t_9660c429b22645 48-49
+  s_3d75e918ecfd11::t_75d31a3206ab94 132-136
+  s_3d75e918ecfd11::t_84e911959c718d 188-189
+  s_3d75e918ecfd11::t_88f53fca3decff 87-90,92-99,115-118
+  s_3d75e918ecfd11::t_ad102e92072f7e 25
+  s_3d75e918ecfd11::t_d67e3b3bcd91f7 91
+  s_3d75e918ecfd11::t_6e50ad6229b2a1 206-209,213-216
+  s_3d75e918ecfd11::t_6fdf9bbccd6c4b 33
+  s_3d75e918ecfd11::t_bed35beebe804c 217-218
+frontend/src/app/features/projects/create-project-dialog.ts
+  s_3d75e918ecfd11::t_4f60484a09a80d 1-101
+docs/INTERVIEW_NOTES.md
+  s_3d75e918ecfd11::t_dc67954749c21c 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "e4b3597c415c1b0d4de790a4d82f52c2fe417ab3",
+  "prompts": {},
+  "sessions": {
+    "s_3d75e918ecfd11": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c2311dc9-7261-436a-a989-2b063300222b",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "keerthiyallampalli <keerthi.yallampalli@gmail.com>"
+    }
+  }
+}
