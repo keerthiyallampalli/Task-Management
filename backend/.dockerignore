@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+**/.vs/
+TaskFlow.Tests/
+**/appsettings.Development.json
+*.md

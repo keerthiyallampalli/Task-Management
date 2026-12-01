@@ -1,0 +1,25 @@
+# Local development database for TaskFlow (MySQL 8).
+#   docker compose up -d      start it (data is kept in a named volume)
+#   docker compose down       stop it (add -v to also delete the data)
+#
+# The credentials below are development-only and match backend/TaskFlow.Api/appsettings.Development.json.
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: taskflow-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: taskflow_dev_pw
+      MYSQL_DATABASE: taskflow
+    ports:
+      - "3306:3306"
+    volumes:
+      - taskflow-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-ptaskflow_dev_pw"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  taskflow-mysql-data:
