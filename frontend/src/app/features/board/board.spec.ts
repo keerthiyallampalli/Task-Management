@@ -68,6 +68,8 @@ describe('Board', () => {
 
   beforeEach(async () => {
     localStorage.clear();
+    localStorage.setItem('taskflow_token', 't');
+    localStorage.setItem('taskflow_user', JSON.stringify({ id: 2, email: 'a@b.c', username: 'ben', fullName: 'Ben Carter', role: 'Manager', mustChangePassword: false }));
     await TestBed.configureTestingModule({
       imports: [Board],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],

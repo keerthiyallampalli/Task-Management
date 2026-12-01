@@ -13,47 +13,11 @@ public class AuthTests : IClassFixture<ApiFactory>
     public AuthTests(ApiFactory factory) => _factory = factory;
 
     [Fact]
-    public async Task Register_NewUser_ReturnsTokenAndUser()
+    public async Task PublicRegistration_NoLongerExists()
     {
-        var client = _factory.CreateClient();
-        var res = await client.PostJsonAsync("/api/auth/register",
-            new { email = "New.User@Test.local", username = "NewUser", fullName = "New User", password = "secret123" });
-
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        var auth = await res.ReadAsync<AuthResponse>();
-        Assert.False(string.IsNullOrWhiteSpace(auth.Token));
-        Assert.Equal("new.user@test.local", auth.User.Email); // normalised to lower case
-        Assert.Equal("newuser", auth.User.Username);
-        Assert.Equal("Member", auth.User.Role);
-    }
-
-    [Fact]
-    public async Task Register_DuplicateEmail_Returns409()
-    {
-        var client = _factory.CreateClient();
-        var res = await client.PostJsonAsync("/api/auth/register",
-            new { email = "asha@taskflow.local", username = "someoneelse", fullName = "X", password = "secret123" });
-        Assert.Equal(HttpStatusCode.Conflict, res.StatusCode);
-    }
-
-    [Fact]
-    public async Task Register_DuplicateUsername_Returns409()
-    {
-        var client = _factory.CreateClient();
-        var res = await client.PostJsonAsync("/api/auth/register",
-            new { email = "fresh@test.local", username = "ASHA", fullName = "X", password = "secret123" });
-        Assert.Equal(HttpStatusCode.Conflict, res.StatusCode);
-    }
-
-    [Theory]
-    [InlineData("not-an-email", "validuser", "secret123")]
-    [InlineData("ok@test.local", "ab", "secret123")]      // username too short
-    [InlineData("ok2@test.local", "validuser2", "123")]   // password too short
-    public async Task Register_InvalidInput_Returns400(string email, string username, string password)
-    {
-        var client = _factory.CreateClient();
-        var res = await client.PostJsonAsync("/api/auth/register", new { email, username, fullName = "X", password });
-        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        var res = await _factory.CreateClient().PostJsonAsync("/api/auth/register",
+            new { email = "new@test.local", username = "newuser", fullName = "New User", password = "secret123" });
+        Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
     }
 
     [Theory]
@@ -65,7 +29,10 @@ public class AuthTests : IClassFixture<ApiFactory>
         var client = _factory.CreateClient();
         var res = await client.PostJsonAsync("/api/auth/login", new { emailOrUsername = identifier, password = DbSeeder.DemoPassword });
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Equal("asha", (await res.ReadAsync<AuthResponse>()).User.Username);
+        var auth = await res.ReadAsync<AuthResponse>();
+        Assert.Equal("asha", auth.User.Username);
+        Assert.Equal("Owner", auth.User.Role);
+        Assert.False(auth.User.MustChangePassword);
     }
 
     [Fact]
@@ -114,12 +81,14 @@ public class AuthTests : IClassFixture<ApiFactory>
         var me = await (await client.GetAsync("/api/auth/me")).ReadAsync<UserDto>();
         Assert.Equal("ben", me.Username);
         Assert.Equal(Ben, me.Id);
+        Assert.Equal("Manager", me.Role);
     }
 
     [Theory]
     [InlineData("/api/issues")]
     [InlineData("/api/projects")]
     [InlineData("/api/users")]
+    [InlineData("/api/users/manage")]
     [InlineData("/api/sprints/2/board")]
     [InlineData("/api/workitems?from=2026-01-01&to=2026-01-07")]
     public async Task ProtectedEndpoints_RequireAuthentication(string url)

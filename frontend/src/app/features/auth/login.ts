@@ -1,12 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule],
   styleUrl: './auth-form.scss',
   template: `
     <div class="auth-page">
@@ -25,7 +25,7 @@ import { AuthService } from '../../core/auth.service';
         <button class="primary" type="submit" [disabled]="f.invalid || busy()">
           {{ busy() ? 'Signing in…' : 'Sign in' }}
         </button>
-        <div class="alt">No account? <a routerLink="/register">Create one</a></div>
+        <div class="alt">Accounts are created by HR. Ask HR if you need one.</div>
       </form>
     </div>
   `,
@@ -43,7 +43,8 @@ export class Login {
     this.busy.set(true);
     this.error.set('');
     this.auth.login(this.id, this.password).subscribe({
-      next: () => this.router.navigateByUrl('/'),
+      // HR lands on Users, people with a temporary password on Change password, everyone else on Issues
+      next: () => this.router.navigateByUrl(this.auth.homeUrl()),
       error: (e: HttpErrorResponse) => {
         this.busy.set(false);
         this.error.set(e.status === 0 ? 'Cannot reach the server.' : (e.error?.message ?? 'Sign in failed.'));

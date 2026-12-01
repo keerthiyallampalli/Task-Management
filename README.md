@@ -11,12 +11,15 @@ drag-and-drop board, and log time on a timesheet. Built with **ASP.NET Core 9**,
 
 ## Features
 
-- **Accounts:** register and sign in with JWT; the app shell and every page are behind a route guard.
-- **Projects:** create one from the Issues page (**+ New**). Each project has a key (e.g. `ATHENA`), members, a board
-  and sprints; issue IDs are per project (`ATHENA-12`). A newly registered user starts with no project and is guided to
-  create one. Adding other people to a project is currently API-only (`POST /api/projects/{id}/members/{userId}`).
+- **Accounts and roles:** there is no public sign-up. **HR creates accounts** (full name, username, email, role and a
+  temporary password) from the **Users** page, and can later change a person's role or reset their password. People sign in
+  with JWT, and anyone on a temporary password must choose their own before they can use the app. See [Roles](#roles).
+- **Projects:** Managers, Owners and Admins create one from the Issues page (**+ New**). Each project has a key
+  (e.g. `ATHENA`), members, a board and sprints; issue IDs are per project (`ATHENA-12`). A Developer with no project is
+  told to ask a Manager or Owner. Adding people to a project is currently API-only
+  (`POST /api/projects/{id}/members/{userId}`).
 - **Issues:** create (dialog), edit, comment, star and delete. The list has saved searches
-  (*Assigned to me*, *Reported by me*, *Commented by me*, *Starred*), project and state filters, text/ID
+  (*All my issues* = issues you created, *Assigned to me*, *Reported by me*, *Commented by me*, *Starred*), project and state filters, text/ID
   search, sorting and paging.
 - **Sprint board:**
   - Pick a sprint and see its dates, days left and a burndown mini-chart.
@@ -88,14 +91,15 @@ The `Tag`, `IssueTag` and `SavedSearch` tables exist in the schema but have no A
 
 ## API
 
-All endpoints except register and login require `Authorization: Bearer <token>`. Project data is only visible
-to project members (admins see everything).
+All endpoints except login and health require `Authorization: Bearer <token>`. Project data is only visible
+to project members (Admins and Owners see every project, HR sees none). Who may call what is set out in [Roles](#roles).
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` |
+| Auth | `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/change-password` |
 | Health | `GET /api/health` (anonymous; checks the database connection) |
-| Users | `GET /api/users` |
+| Users | `GET /api/users` (people pickers) |
+| Accounts (HR/Admin) | `GET /api/users/manage`, `POST /api/users`, `PUT /api/users/{id}/role`, `POST /api/users/{id}/reset-password` |
 | Projects | `GET/POST /api/projects`, `GET /api/projects/{id}/members`, `POST /api/projects/{id}/members/{userId}`, `GET /api/projects/{id}/sprints` |
 | Issues | `GET /api/issues` (filters: `projectId state assignee reporter sprintId commentedByMe starred q sort page pageSize`), `POST /api/issues`, `GET/PUT/DELETE /api/issues/{id}`, `PATCH /api/issues/{id}/state`, `PATCH /api/issues/{id}/board`, `POST /api/issues/{id}/star` |
 | Bulk | `POST /api/issues/bulk/assign`, `POST /api/issues/bulk/move-sprint` |
@@ -105,6 +109,28 @@ to project members (admins see everything).
 
 Errors: `400` validation, `401` not signed in, `403` not a project member / not the owner, `404` not found,
 `409` conflict (duplicate key or email, sprint state rules).
+
+## Roles
+
+A person's role is chosen by HR when the account is created and can be changed later on the **Users** page.
+The role is read from the database on every request, so a change takes effect immediately, even for someone who is
+already signed in. Every rule lives in one place, `backend/TaskFlow.Core/Permissions.cs`, and is enforced by the API (the
+screens only hide buttons you cannot use).
+
+| | Developer | Manager | Owner | HR | Admin |
+|---|---|---|---|---|---|
+| Work on issues, comment, log time (in projects they belong to) | ✓ | ✓ | ✓ | | ✓ |
+| Create projects (they become the project's owner) | | ✓ | ✓ | | ✓ |
+| Create, start and complete sprints | | ✓ | ✓ | | ✓ |
+| See every project without being a member | | | ✓ | | ✓ |
+| Add people to a project | | own projects | any project | | any project |
+| Create accounts, change roles, reset passwords | | | | ✓ | ✓ |
+| Hand out the Admin role / change Admin accounts | | | | | ✓ |
+| See project data (issues, boards, time) | ✓ | ✓ | ✓ | **no** | ✓ |
+
+Notes: a Manager can also own projects (the person who creates a project is its owner). HR never belongs to a project
+and cannot be added to one. Nobody can change their own role. New accounts and password resets use a **temporary
+password**: the person can only change it (`POST /api/auth/change-password`) until they have chosen their own.
 
 ## Getting started
 
@@ -128,9 +154,20 @@ npm start                                       # http://localhost:4200
 If you created the container earlier with `docker run`, start it with `docker start taskflow-mysql` instead of
 `docker compose up` (the names would clash).
 
-**Demo data:** users `admin`, `asha`, `ben` and `chen`, the project `ATHENA` with three sprints and ten
-issues. The shared dev-only password is the constant `DemoPassword` in
-`backend/TaskFlow.Infrastructure/Data/DbSeeder.cs`. You can also register your own account.
+**Demo data:** five demo accounts, one per role, plus the project `ATHENA` with three sprints and ten issues. Sign in
+with the username or `<name>@taskflow.local`:
+
+| Username | Role | Lands on |
+|---|---|---|
+| `admin` | Admin | Issues (also has Users) |
+| `asha` | Owner | Issues |
+| `ben` | Manager | Issues |
+| `chen` | Developer | Issues |
+| `hr` | HR | Users |
+
+They all share the dev-only password `Password123!` (the value of the `DemoPassword` constant in
+`backend/TaskFlow.Infrastructure/Data/DbSeeder.cs`; type the value, not the constant's name). Demo accounts exist only
+when seeding is on (always in Development). To add real people, sign in as `hr` and use **Users → New user**.
 
 **Configuration:** the connection string and JWT key for development live in
 `backend/TaskFlow.Api/appsettings.Development.json`. The values in `appsettings.json` are placeholders
@@ -141,8 +178,8 @@ production builds call `/api` on their own origin (`environment.production.ts`).
 ## Tests
 
 ```
-cd backend  && dotnet test TaskFlow.Tests          # 132 tests, ~15 s, no MySQL needed
-cd frontend && npm test -- --watch=false           # 126 tests, ~5 s
+cd backend  && dotnet test TaskFlow.Tests          # 221 tests, ~35 s, no MySQL needed
+cd frontend && npm test -- --watch=false           # 207 tests, ~6 s
 ```
 
 - **Backend:** integration tests start the real API in-process against an in-memory SQLite database seeded
@@ -180,10 +217,12 @@ Angular app as a static service and the .NET API as a container service. The roo
    | `ConnectionStrings__Default` | your MySQL connection string |
    | `Jwt__Key` | a random secret, 32+ characters (the API refuses to start with a placeholder or short key) |
    | `Database__MigrateOnStartup` | `true` for the first deploy (creates the tables), then remove it |
-   | `Database__SeedDemoData` | optional: `true` creates the demo users (shared demo password; demo/private sites only) |
+   | `Bootstrap__AdminUsername`, `Bootstrap__AdminEmail`, `Bootstrap__AdminPassword` | creates the **first Admin** when the database has no users (needed because there is no public sign-up; password 8+ characters). The admin must choose a new password at first sign-in. Remove these after the first deploy. |
+   | `Database__SeedDemoData` | optional: `true` creates the demo accounts instead (shared demo password; demo/private sites only) |
 
 4. **Deploy**, then open `https://<your-app>.vercel.app/api/health`. It should return `{"status":"ok"}`. Then
-   open the site root, register, and create a project.
+   open the site root and sign in as the bootstrap admin, create an HR account from **Users** (or create people
+   directly), and let HR create everyone else.
 
 **If the all-in-one setup does not work**
 
@@ -216,6 +255,10 @@ Run the API container locally to check it: `docker build -t taskflow-api backend
 - **Migrations only run automatically in Development.**
 
 ## Known limitations
+
+- Roles are system-wide, not per project: a Developer has the same rights in every project they belong to. There is no
+  screen yet for adding people to a project (API only), and accounts cannot be deactivated, only have their role or
+  password changed.
 
 - The burndown is approximate: there is no state-change history, so an issue counts as done on the day it was
   last updated while Resolved or Closed.

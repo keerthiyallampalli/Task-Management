@@ -18,8 +18,32 @@ public class JwtTokenServiceTests
             ["Jwt:ExpiryMinutes"] = expiryMinutes.ToString(),
         }).Build());
 
-    private static User SampleUser(UserRole role = UserRole.Member) =>
-        new() { Id = 42, Email = "u@test.local", Username = "uuser", FullName = "U User", Role = role };
+    private static User SampleUser(UserRole role = UserRole.Developer, bool mustChangePassword = false) =>
+        new() { Id = 42, Email = "u@test.local", Username = "uuser", FullName = "U User", Role = role, MustChangePassword = mustChangePassword };
+
+    [Theory]
+    [InlineData(UserRole.Developer)]
+    [InlineData(UserRole.Manager)]
+    [InlineData(UserRole.Owner)]
+    [InlineData(UserRole.Hr)]
+    [InlineData(UserRole.Admin)]
+    public void Create_CarriesTheUsersRole(UserRole role)
+    {
+        var (token, _) = Create().Create(SampleUser(role));
+        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
+        Assert.Equal(role.ToString(), jwt.Claims.First(c => c.Type == ClaimTypes.Role || c.Type == "role").Value);
+    }
+
+    [Fact]
+    public void Create_FlagsUsersWhoMustChangeTheirPassword()
+    {
+        var service = Create();
+        var flagged = new JwtSecurityTokenHandler().ReadJwtToken(service.Create(SampleUser(mustChangePassword: true)).Token);
+        var normal = new JwtSecurityTokenHandler().ReadJwtToken(service.Create(SampleUser()).Token);
+
+        Assert.Contains(flagged.Claims, c => c.Type == JwtTokenService.PasswordChangeClaim && c.Value == "1");
+        Assert.DoesNotContain(normal.Claims, c => c.Type == JwtTokenService.PasswordChangeClaim);
+    }
 
     [Fact]
     public void Create_ContainsExpectedClaims()

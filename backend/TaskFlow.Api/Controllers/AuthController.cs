@@ -9,6 +9,10 @@ using TaskFlow.Infrastructure.Services;
 
 namespace TaskFlow.Api.Controllers;
 
+/// <summary>
+/// Sign-in and password change. There is no public registration: accounts are created by HR
+/// (see <see cref="UsersController"/>), who also chooses the person's role.
+/// </summary>
 [ApiController]
 [Route("api/auth")]
 public class AuthController : ControllerBase
@@ -20,30 +24,6 @@ public class AuthController : ControllerBase
     {
         _db = db;
         _jwt = jwt;
-    }
-
-    [HttpPost("register")]
-    public async Task<ActionResult<AuthResponse>> Register(RegisterRequest req)
-    {
-        var email = req.Email.Trim().ToLowerInvariant();
-        var username = req.Username.Trim().ToLowerInvariant();
-
-        if (await _db.Users.AnyAsync(u => u.Email == email))
-            return Conflict(new { message = "Email is already registered." });
-        if (await _db.Users.AnyAsync(u => u.Username == username))
-            return Conflict(new { message = "Username is already taken." });
-
-        var user = new User
-        {
-            Email = email,
-            Username = username,
-            FullName = req.FullName.Trim(),
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password)
-        };
-        _db.Users.Add(user);
-        await _db.SaveChangesAsync();
-
-        return Ok(BuildResponse(user));
     }
 
     [HttpPost("login")]
@@ -66,11 +46,34 @@ public class AuthController : ControllerBase
         return user is null ? NotFound() : Ok(ToDto(user));
     }
 
+    /// <summary>
+    /// Lets a signed-in user choose a new password. This is the only endpoint (besides /me) usable while
+    /// <c>MustChangePassword</c> is set. Returns a fresh token so the flag disappears from the session.
+    /// </summary>
+    [Authorize]
+    [HttpPost("change-password")]
+    public async Task<ActionResult<AuthResponse>> ChangePassword(ChangePasswordRequest req)
+    {
+        var id = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var user = await _db.Users.FindAsync(id);
+        if (user is null) return Unauthorized();
+
+        if (!BCrypt.Net.BCrypt.Verify(req.CurrentPassword, user.PasswordHash))
+            return BadRequest(new { message = "The current password is incorrect." });
+        if (req.NewPassword == req.CurrentPassword)
+            return BadRequest(new { message = "Choose a password different from the current one." });
+
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.NewPassword);
+        user.MustChangePassword = false;
+        await _db.SaveChangesAsync();
+        return Ok(BuildResponse(user));
+    }
+
     private AuthResponse BuildResponse(User user)
     {
         var (token, expires) = _jwt.Create(user);
         return new AuthResponse(token, expires, ToDto(user));
     }
 
-    private static UserDto ToDto(User u) => new(u.Id, u.Email, u.Username, u.FullName, u.Role.ToString());
+    private static UserDto ToDto(User u) => new(u.Id, u.Email, u.Username, u.FullName, u.Role.ToString(), u.MustChangePassword);
 }

@@ -8,7 +8,7 @@ the file while you answer. Say "I would" for things that are not built (see the 
 > TaskFlow is a small Jira/YouTrack-style tool I built with ASP.NET Core, Angular and MySQL. Users sign in,
 > create and search issues, plan work on a sprint board with drag-and-drop and swimlanes, and log time on a
 > weekly timesheet. The API is layered (Core, Infrastructure, Api), uses EF Core code-first migrations and JWT
-> auth, and every project's data is limited to its members. I wrote 132 backend and 126 frontend tests, and the
+> auth, and every project's data is limited to its members. I wrote 221 backend and 207 frontend tests, and the
 > tests caught a real sorting bug, which I can walk you through.
 
 ## 2. Architecture in one minute
@@ -28,7 +28,15 @@ hash can never be serialised) and the database shape can change without breaking
 username and checks the password with BCrypt. `JwtTokenService` signs a token (HMAC-SHA256) containing the user id,
 name, email and role, valid for 8 hours by default. The Angular `AuthService` stores it, the interceptor adds
 `Authorization: Bearer ...` to every request, and a 401 from a protected call signs the user out. Route guards
-(`authGuard`, `guestGuard`) keep signed-out users on the login page.
+(`authGuard`, `guestGuard`, `workGuard`, `usersGuard`) keep signed-out users on the login page and send each role
+to where it belongs (HR lands on Users).
+
+**Onboarding a colleague (roles):** there is no public sign-up. HR opens **Users → New user**, picks a role and a
+temporary password, and the API (`POST /api/users`) creates the account flagged `MustChangePassword`. When the new person
+signs in, a middleware lets them call only `/api/auth/change-password` and `/api/auth/me` (everything else returns
+`403 PASSWORD_CHANGE_REQUIRED`), and the frontend routes them to a "choose your own password" page. HR can later change
+the role or reset the password; both take effect on the person's very next request, because the role is re-read from
+the database on every call (in `OnTokenValidated`) instead of being trusted from the token.
 
 **Create an issue:** the dialog posts to `POST /api/issues`. The controller checks the caller is a project member,
 validates that the assignee is a member and the sprint belongs to the project, then assigns the next number for
@@ -50,7 +58,15 @@ project membership, and the issue's spent time is a `SUM` over its work items.
   in `Program.cs`; controllers take them through their constructors. Scoped means one instance per HTTP request.
 - **How is authentication set up?** `AddAuthentication().AddJwtBearer(...)` validates issuer, audience, lifetime and
   the signing key. `[Authorize]` sits on `ApiControllerBase`, which every controller except `AuthController` inherits, so
-  those endpoints are protected by default. In `AuthController` only `/me` has `[Authorize]`; register and login are open.
+  those endpoints are protected by default. In `AuthController` `/me` and `/change-password` have `[Authorize]`; login is open.
+- **How do roles work?** Five roles (Developer, Manager, Owner, HR, Admin), stored as text on the user. Every rule is in one
+  static class, `Permissions.cs` (for example `CanCreateProjects`, `CanManageUsers`), and controllers call it, so the matrix
+  is easy to read, change and unit-test. Project access is checked server-side on every call; the frontend only hides
+  buttons. HR deliberately has no access to project data (separation of duties).
+- **Why re-read the role from the database instead of trusting the token?** A token lives for hours. If HR demotes someone,
+  trusting the token would let them keep the old permissions until it expires. One small indexed lookup per request
+  makes changes immediate and also kills tokens of deleted users. The trade-off is one extra query per request, which
+  could be cached for a few seconds if load ever mattered.
 - **Why async/await everywhere?** Database calls are I/O; `await` frees the request thread while waiting, so the
   server handles more concurrent requests.
 - **What do the status codes mean in your API?** 400 validation, 401 not signed in, 403 signed in but not allowed,
@@ -115,7 +131,10 @@ project membership, and the issue's spent time is a `SUM` over its work items.
 
 ## 7. A five-minute demo script
 
-1. Sign in as `asha` (demo password in `DbSeeder.cs`). Show **Issues**: click *Assigned to me*, search `login`, sort by priority.
+0. Sign in as `hr` (demo password in `DbSeeder.cs`): you land on **Users**. Create an account with the Manager role, copy its
+   temporary password, sign out, sign in as that person and choose a new password. Then show that a Developer has no
+   *New project* or sprint buttons.
+1. Sign in as `asha` (Owner). Show **Issues**: click *Assigned to me*, search `login`, sort by priority.
 2. **New issue**: create a bug, assigned to a teammate, estimate `1h 30m`. Open it, change state, add a comment.
 3. **Agile Boards**: point out the sprint dates, days left and burndown; drag a card to *In Progress*, then into
    another person's lane to reassign it; select two cards and *Move to next sprint*.
@@ -124,5 +143,6 @@ project membership, and the issue's spent time is a `SUM` over its work items.
 
 ## 8. Not built yet (say "I would...")
 
-Refresh tokens, a service layer, audit/activity history, project settings (rename, delete, roles), tags and
+Refresh tokens, a service layer, audit/activity history, project settings (rename, delete), per-project roles and a
+screen for adding people to a project, deactivating accounts, tags and
 workgroups, end-to-end browser tests, and CI that runs both test suites.

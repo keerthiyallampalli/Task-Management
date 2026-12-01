@@ -4,6 +4,7 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
 import { BoardData, BoardService, Burndown } from '../../core/board.service';
 import { formatDuration } from '../../core/duration';
 import { ProjectService } from '../../core/issue.service';
@@ -71,10 +72,14 @@ const SIZE_LABELS = ['S', 'M', 'L', 'XL'];
           </svg>
           <span class="status" [class.late]="daysLeft() !== null && daysLeft()! <= 2 && s.status === 'Active'">{{ statusText() }}</span>
           <span class="progress">{{ burndown()?.done ?? 0 }}/{{ burndown()?.total ?? 0 }} done</span>
-          @if (s.status === 'Planned') { <button class="btn small" (click)="startSprint()">Start sprint</button> }
-          @if (s.status === 'Active') { <button class="btn small" (click)="completeSprint()">Complete sprint</button> }
+          @if (auth.canManageSprints()) {
+            @if (s.status === 'Planned') { <button class="btn small" (click)="startSprint()">Start sprint</button> }
+            @if (s.status === 'Active') { <button class="btn small" (click)="completeSprint()">Complete sprint</button> }
+          }
         }
-        <button class="btn small" (click)="openNewSprint()" [disabled]="!boardId()">New sprint</button>
+        @if (auth.canManageSprints()) {
+          <button class="btn small" (click)="openNewSprint()" [disabled]="!boardId()">New sprint</button>
+        }
 
         <span class="spacer"></span>
         <label class="size">
@@ -128,9 +133,17 @@ const SIZE_LABELS = ['S', 'M', 'L', 'XL'];
         }
         @if (!lanes().length && !loading()) {
           @if (projectsLoaded() && !projects().length) {
-            <p class="muted pad">You are not a member of any project yet. <a routerLink="/issues">Create one from the Issues page</a> to get a board.</p>
+            @if (auth.canCreateProjects()) {
+              <p class="muted pad">You are not a member of any project yet. <a routerLink="/issues">Create one from the Issues page</a> to get a board.</p>
+            } @else {
+              <p class="muted pad">You are not a member of any project yet. Ask a Manager or Owner to add you to one.</p>
+            }
           } @else if (projectsLoaded() && !sprints().length) {
-            <p class="muted pad">This project has no sprints yet. Use <strong>New sprint</strong> above to create the first one.</p>
+            @if (auth.canManageSprints()) {
+              <p class="muted pad">This project has no sprints yet. Use <strong>New sprint</strong> above to create the first one.</p>
+            } @else {
+              <p class="muted pad">This project has no sprints yet. A Manager or Owner needs to create the first one.</p>
+            }
           } @else {
             <p class="muted pad">No sprint selected.</p>
           }
@@ -252,6 +265,7 @@ export class Board implements OnInit {
   private api = inject(BoardService);
   private projectApi = inject(ProjectService);
   private router = inject(Router);
+  protected auth = inject(AuthService);
 
   protected columns = COLUMNS;
   protected sizeLabels = SIZE_LABELS;

@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using TaskFlow.Core.Dtos;
+using TaskFlow.Core.Enums;
 using TaskFlow.Infrastructure.Data;
 
 namespace TaskFlow.Tests.Infrastructure;
@@ -14,10 +15,13 @@ public static class ApiHelpers
         Converters = { new JsonStringEnumConverter() }
     };
 
-    // Seeded users (see DbSeeder): admin=1, asha=2, ben=3, chen=4. Project ATHENA=1, board=1,
-    // sprints: 1 completed, 2 active, 3 planned. Issues 1..10.
-    public const int Admin = 1, Asha = 2, Ben = 3, Chen = 4;
+    // Seeded users (see DbSeeder): admin=1 (Admin), asha=2 (Owner), ben=3 (Manager), chen=4 (Developer), hr=5 (Hr).
+    // Project ATHENA=1, board=1, sprints: 1 completed, 2 active, 3 planned. Issues 1..10.
+    public const int Admin = 1, Asha = 2, Ben = 3, Chen = 4, Hr = 5;
     public const int AthenaProject = 1, ActiveSprint = 2, PlannedSprint = 3, AthenaBoard = 1;
+
+    public const string TemporaryPassword = "Temp-Pass-1";
+    public const string ChosenPassword = "secret123";
 
     public static async Task<HttpClient> LoginAsync(this ApiFactory factory, string username)
     {
@@ -29,14 +33,25 @@ public static class ApiHelpers
         return client;
     }
 
-    /// <summary>Registers a brand-new user (not a member of any project) and returns a signed-in client.</summary>
-    public static async Task<(HttpClient Client, UserDto User)> RegisterAsync(this ApiFactory factory, string username)
+    /// <summary>
+    /// Has HR create a brand-new account with the given role (not a member of any project), signs in with the
+    /// temporary password and chooses a real one, like a new colleague would. Returns a ready-to-use client.
+    /// </summary>
+    public static async Task<(HttpClient Client, UserDto User)> RegisterAsync(this ApiFactory factory, string username, UserRole role = UserRole.Developer)
     {
+        var hr = await factory.LoginAsync("hr");
+        var create = await hr.PostJsonAsync("/api/users",
+            new { email = $"{username}@test.local", username, fullName = $"User {username}", role, temporaryPassword = TemporaryPassword });
+        create.EnsureSuccessStatusCode();
+
         var client = factory.CreateClient();
-        var res = await client.PostAsJsonAsync("/api/auth/register",
-            new { email = $"{username}@test.local", username, fullName = $"User {username}", password = "secret123" }, Json);
-        res.EnsureSuccessStatusCode();
-        var auth = await res.ReadAsync<AuthResponse>();
+        var login = await client.PostJsonAsync("/api/auth/login", new { emailOrUsername = username, password = TemporaryPassword });
+        login.EnsureSuccessStatusCode();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", (await login.ReadAsync<AuthResponse>()).Token);
+
+        var change = await client.PostJsonAsync("/api/auth/change-password", new { currentPassword = TemporaryPassword, newPassword = ChosenPassword });
+        change.EnsureSuccessStatusCode();
+        var auth = await change.ReadAsync<AuthResponse>();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.Token);
         return (client, auth.User);
     }

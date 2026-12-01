@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using TaskFlow.Core;
 using TaskFlow.Core.Dtos;
 using TaskFlow.Core.Entities;
 using TaskFlow.Core.Enums;
@@ -81,6 +82,7 @@ public class SprintsController : ApiControllerBase
     [HttpPost("boards/{boardId:int}/sprints")]
     public async Task<ActionResult<SprintDto>> CreateSprint(int boardId, CreateSprintRequest req)
     {
+        if (!Permissions.CanManageSprints(CurrentRole)) return Forbid(); // Managers, Owners and Admins only
         var projectId = await Db.Boards.Where(b => b.Id == boardId).Select(b => (int?)b.ProjectId).FirstOrDefaultAsync();
         if (projectId is null) return NotFound();
         if (!await CanAccessProjectAsync(projectId.Value)) return Forbid();
@@ -95,6 +97,7 @@ public class SprintsController : ApiControllerBase
     [HttpPost("sprints/{id:int}/start")]
     public async Task<IActionResult> Start(int id)
     {
+        if (!Permissions.CanManageSprints(CurrentRole)) return Forbid();
         var (sprint, projectId) = await LoadSprintAsync(id);
         if (sprint is null) return NotFound();
         if (!await CanAccessProjectAsync(projectId)) return Forbid();
@@ -111,6 +114,7 @@ public class SprintsController : ApiControllerBase
     [HttpPost("sprints/{id:int}/complete")]
     public async Task<ActionResult<CompleteSprintResult>> Complete(int id)
     {
+        if (!Permissions.CanManageSprints(CurrentRole)) return Forbid();
         var (sprint, projectId) = await LoadSprintAsync(id);
         if (sprint is null) return NotFound();
         if (!await CanAccessProjectAsync(projectId)) return Forbid();

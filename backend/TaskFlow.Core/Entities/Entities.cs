@@ -9,7 +9,9 @@ public class User
     public string Username { get; set; } = "";
     public string FullName { get; set; } = "";
     public string PasswordHash { get; set; } = "";
-    public UserRole Role { get; set; } = UserRole.Member;
+    public UserRole Role { get; set; } = UserRole.Developer;
+    /// <summary>True after HR creates the account or resets the password: the user must choose their own password first.</summary>
+    public bool MustChangePassword { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 

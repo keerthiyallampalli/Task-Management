@@ -6,7 +6,7 @@ import { API_URL } from '../../core/api';
 import { WorkItem } from '../../core/timesheet.service';
 import { Timesheets } from './timesheets';
 
-const ME = { id: 2, email: 'asha@taskflow.local', username: 'asha', fullName: 'Asha Rao', role: 'Member' };
+const ME = { id: 2, email: 'asha@taskflow.local', username: 'asha', fullName: 'Asha Rao', role: 'Developer', mustChangePassword: false };
 
 const item = (over: Partial<WorkItem>): WorkItem => ({
   id: 1, issueId: 3, issueKey: 'ATHENA-3', issueTitle: 'Login page', projectId: 1, userId: 2, userName: 'Asha Rao',

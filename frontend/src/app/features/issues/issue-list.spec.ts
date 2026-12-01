@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpParams, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -11,6 +11,7 @@ const EMPTY_PAGE = { items: [], total: 0, page: 1, pageSize: 15 };
 describe('IssueList: users without a project', () => {
   let fixture: ComponentFixture<IssueList>;
   let http: HttpTestingController;
+  let firstListParams: HttpParams;
 
   const root = () => fixture.nativeElement as HTMLElement;
   const buttonByText = (text: string) =>
@@ -23,6 +24,9 @@ describe('IssueList: users without a project', () => {
   }
 
   beforeEach(async () => {
+    localStorage.clear();
+    localStorage.setItem('taskflow_token', 't');
+    localStorage.setItem('taskflow_user', JSON.stringify({ id: 2, email: 'a@b.c', username: 'ben', fullName: 'Ben Carter', role: 'Manager', mustChangePassword: false }));
     await TestBed.configureTestingModule({
       imports: [IssueList],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -31,8 +35,15 @@ describe('IssueList: users without a project', () => {
     fixture = TestBed.createComponent(IssueList);
     fixture.detectChanges();
     http.expectOne(`${API_URL}/projects`).flush([]);
-    http.expectOne((r) => r.url === `${API_URL}/issues`).flush(EMPTY_PAGE);
+    const first = http.expectOne((r) => r.url === `${API_URL}/issues`);
+    firstListParams = first.request.params;
+    first.flush(EMPTY_PAGE);
     await settle();
+  });
+
+  it('the default list only asks for issues the signed-in user created', () => {
+    expect(firstListParams.get('reporter')).toBe('me');
+    expect(root().querySelector('.preset.active')?.textContent?.trim()).toBe('All my issues');
   });
 
   afterEach(() => http.verify());

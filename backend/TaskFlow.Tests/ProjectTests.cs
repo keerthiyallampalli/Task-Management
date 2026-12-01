@@ -1,5 +1,6 @@
 using System.Net;
 using TaskFlow.Core.Dtos;
+using TaskFlow.Core.Enums;
 using TaskFlow.Tests.Infrastructure;
 using static TaskFlow.Tests.Infrastructure.ApiHelpers;
 
@@ -26,7 +27,7 @@ public class ProjectTests : IClassFixture<ApiFactory>
     [Fact]
     public async Task Create_UppercasesKey_AddsCreatorAsMember_AndCreatesBoard()
     {
-        var (client, _) = await _factory.RegisterAsync("creator1");
+        var (client, _) = await _factory.RegisterAsync("creator1", UserRole.Manager);
         var res = await client.PostJsonAsync("/api/projects", new { key = "abc", name = "Alpha", description = "d" });
 
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);

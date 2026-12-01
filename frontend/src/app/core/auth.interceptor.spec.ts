@@ -6,7 +6,7 @@ import { vi } from 'vitest';
 import { AuthService } from './auth.service';
 import { authInterceptor } from './auth.interceptor';
 
-const USER = { id: 2, email: 'a@b.c', username: 'asha', fullName: 'Asha Rao', role: 'Member' };
+const USER = { id: 2, email: 'a@b.c', username: 'asha', fullName: 'Asha Rao', role: 'Developer', mustChangePassword: false };
 
 function setup(loggedIn: boolean) {
   localStorage.clear();
@@ -18,8 +18,8 @@ function setup(loggedIn: boolean) {
     providers: [provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting(), provideRouter([])],
   });
   const router = TestBed.inject(Router);
-  vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
-  return { http: TestBed.inject(HttpClient), ctrl: TestBed.inject(HttpTestingController), auth: TestBed.inject(AuthService) };
+  const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+  return { http: TestBed.inject(HttpClient), ctrl: TestBed.inject(HttpTestingController), auth: TestBed.inject(AuthService), navigate };
 }
 
 describe('authInterceptor', () => {
@@ -44,6 +44,25 @@ describe('authInterceptor', () => {
 
     expect(auth.isLoggedIn()).toBe(false);
     expect(localStorage.getItem('taskflow_token')).toBeNull();
+  });
+
+  it('sends the user to /change-password when the API says a temporary password must be changed (e.g. HR reset it)', () => {
+    const { http, ctrl, auth, navigate } = setup(true);
+    http.get('/api/issues').subscribe({ error: () => undefined });
+    ctrl.expectOne('/api/issues').flush({ code: 'PASSWORD_CHANGE_REQUIRED', message: 'You must change your temporary password first.' }, { status: 403, statusText: 'Forbidden' });
+
+    expect(auth.mustChangePassword()).toBe(true);
+    expect(auth.isLoggedIn()).toBe(true); // still signed in, just locked to the change-password page
+    expect(navigate).toHaveBeenCalledWith('/change-password');
+  });
+
+  it('a normal 403 (no permission) does not trigger the password redirect', () => {
+    const { http, ctrl, auth, navigate } = setup(true);
+    http.get('/api/projects').subscribe({ error: () => undefined });
+    ctrl.expectOne('/api/projects').flush(null, { status: 403, statusText: 'Forbidden' });
+
+    expect(auth.mustChangePassword()).toBe(false);
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('does not sign out on a 401 from the login call itself', () => {

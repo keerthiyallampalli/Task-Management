@@ -26,7 +26,7 @@ public class IssuesController : ApiControllerBase
         var uid = CurrentUserId;
 
         IQueryable<Issue> query = Db.Issues.AsNoTracking();
-        if (!IsAdmin)
+        if (!SeesAllProjects)
             query = query.Where(i => Db.ProjectMembers.Any(m => m.ProjectId == i.ProjectId && m.UserId == uid));
 
         if (projectId is not null) query = query.Where(i => i.ProjectId == projectId);

@@ -23,10 +23,10 @@ public class WorkItemsController : ApiControllerBase
         if (issueId is null && (to.Date - from.Date).TotalDays > 400) return BadRequest(new { message = "Range is too large (max ~13 months)." });
 
         var uid = CurrentUserId;
-        var admin = IsAdmin;
+        var seesAll = SeesAllProjects;
         var q = Db.WorkItems.AsNoTracking()
             .Where(w => w.WorkDate >= from.Date && w.WorkDate <= to.Date);
-        if (!admin) q = q.Where(w => Db.ProjectMembers.Any(m => m.ProjectId == w.Issue!.ProjectId && m.UserId == uid));
+        if (!seesAll) q = q.Where(w => Db.ProjectMembers.Any(m => m.ProjectId == w.Issue!.ProjectId && m.UserId == uid));
         if (userId is not null) q = q.Where(w => w.UserId == userId);
         if (projectId is not null) q = q.Where(w => w.Issue!.ProjectId == projectId);
         if (issueId is not null) q = q.Where(w => w.IssueId == issueId);

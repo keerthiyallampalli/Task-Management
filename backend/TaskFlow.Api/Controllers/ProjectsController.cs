@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using TaskFlow.Core;
 using TaskFlow.Core.Dtos;
 using TaskFlow.Core.Entities;
 using TaskFlow.Infrastructure.Data;
@@ -15,9 +16,9 @@ public class ProjectsController : ApiControllerBase
     public async Task<ActionResult<List<ProjectDto>>> List()
     {
         var uid = CurrentUserId;
-        var admin = IsAdmin;
+        var seesAll = SeesAllProjects;
         var projects = await Db.Projects
-            .Where(p => admin || p.Members.Any(m => m.UserId == uid))
+            .Where(p => seesAll || p.Members.Any(m => m.UserId == uid))
             .OrderBy(p => p.Name)
             .Select(p => new ProjectDto(
                 p.Id, p.Key, p.Name, p.Description,
@@ -31,6 +32,7 @@ public class ProjectsController : ApiControllerBase
     [HttpPost]
     public async Task<ActionResult<ProjectDto>> Create(CreateProjectRequest req)
     {
+        if (!Permissions.CanCreateProjects(CurrentRole)) return Forbid(); // Managers, Owners and Admins only
         var key = req.Key.Trim().ToUpperInvariant();
         if (await Db.Projects.AnyAsync(p => p.Key == key))
             return Conflict(new { message = $"Project key '{key}' is already in use." });
@@ -61,8 +63,11 @@ public class ProjectsController : ApiControllerBase
     {
         var project = await Db.Projects.FindAsync(id);
         if (project is null) return NotFound();
-        if (!IsAdmin && project.OwnerId != CurrentUserId) return Forbid();
-        if (!await Db.Users.AnyAsync(u => u.Id == userId)) return NotFound(new { message = "User not found." });
+        // The project's owner, or an Owner/Admin account (who can manage every project), may add people.
+        if (!SeesAllProjects && project.OwnerId != CurrentUserId) return Forbid();
+        var newMember = await Db.Users.Where(u => u.Id == userId).Select(u => new { u.Role }).FirstOrDefaultAsync();
+        if (newMember is null) return NotFound(new { message = "User not found." });
+        if (!Permissions.CanUseProjects(newMember.Role)) return BadRequest(new { message = "HR accounts cannot be added to projects." });
         if (!await IsProjectMemberAsync(id, userId))
         {
             Db.ProjectMembers.Add(new ProjectMember { ProjectId = id, UserId = userId });

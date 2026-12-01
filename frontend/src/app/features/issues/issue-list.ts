@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
 import { IssueService, ProjectService } from '../../core/issue.service';
 import { ISSUE_STATES, IssueListItem, IssueState, Project, STATE_LABELS } from '../../core/models';
 import { CreateProjectDialog } from '../projects/create-project-dialog';
@@ -13,7 +14,7 @@ interface Preset {
 }
 
 const PRESETS: Preset[] = [
-  { id: 'all', label: 'All issues', params: {} },
+  { id: 'all', label: 'All my issues', params: { reporter: 'me' } }, // only issues I created
   { id: 'assigned', label: 'Assigned to me', params: { assignee: 'me' } },
   { id: 'reported', label: 'Reported by me', params: { reporter: 'me' } },
   { id: 'commented', label: 'Commented by me', params: { commentedByMe: true } },
@@ -30,7 +31,9 @@ const PRESETS: Preset[] = [
         @for (p of presets; track p.id) {
           <button class="preset" [class.active]="preset().id === p.id" (click)="selectPreset(p)">{{ p.label }}</button>
         }
-        <h3 class="proj-head">Projects <button class="add" (click)="showCreateProject.set(true)" aria-label="New project">+ New</button></h3>
+        <h3 class="proj-head">Projects
+          @if (auth.canCreateProjects()) { <button class="add" (click)="showCreateProject.set(true)" aria-label="New project">+ New</button> }
+        </h3>
         <button class="preset" [class.active]="projectId() === null" (click)="setProject(null)">All projects</button>
         @for (pr of projects(); track pr.id) {
           <button class="preset" [class.active]="projectId() === pr.id" (click)="setProject(pr.id)">
@@ -90,8 +93,12 @@ const PRESETS: Preset[] = [
                       Loading…
                     } @else if (projectsLoaded() && !projects().length) {
                       <p class="empty-title">You are not a member of any project yet.</p>
-                      <p>Create a project to start adding issues, planning sprints and logging time.</p>
-                      <button class="btn primary" (click)="showCreateProject.set(true)">Create your first project</button>
+                      @if (auth.canCreateProjects()) {
+                        <p>Create a project to start adding issues, planning sprints and logging time.</p>
+                        <button class="btn primary" (click)="showCreateProject.set(true)">Create your first project</button>
+                      } @else {
+                        <p>Ask a Manager or Owner to add you to a project. It will appear here as soon as they do.</p>
+                      }
                     } @else {
                       No issues match this search.
                     }
@@ -172,6 +179,7 @@ export class IssueList implements OnInit {
   private api = inject(IssueService);
   private projectApi = inject(ProjectService);
   private router = inject(Router);
+  protected auth = inject(AuthService);
 
   protected presets = PRESETS;
   protected states = ISSUE_STATES;

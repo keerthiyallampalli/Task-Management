@@ -14,6 +14,9 @@ public interface IJwtTokenService
 
 public class JwtTokenService : IJwtTokenService
 {
+    /// <summary>Claim present while the user still has to choose their own password.</summary>
+    public const string PasswordChangeClaim = "pwd_change";
+
     private readonly IConfiguration _config;
     public JwtTokenService(IConfiguration config) => _config = config;
 
@@ -21,14 +24,16 @@ public class JwtTokenService : IJwtTokenService
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
         var expires = DateTime.UtcNow.AddMinutes(int.Parse(_config["Jwt:ExpiryMinutes"] ?? "480"));
-        var claims = new[]
+        var claims = new List<Claim>
         {
-            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Name, user.Username),
-            new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Role, user.Role.ToString())
+            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(ClaimTypes.Name, user.Username),
+            new(ClaimTypes.Email, user.Email),
+            new(ClaimTypes.Role, user.Role.ToString())
         };
+        if (user.MustChangePassword) claims.Add(new Claim(PasswordChangeClaim, "1"));
+
         var token = new JwtSecurityToken(
             issuer: _config["Jwt:Issuer"],
             audience: _config["Jwt:Audience"],

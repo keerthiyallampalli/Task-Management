@@ -46,16 +46,28 @@ describe('Login', () => {
     expect(submitButton().disabled).toBe(false);
   });
 
-  it('submits credentials and navigates home on success', async () => {
-    await type('#id', 'asha');
+  const signInAs = async (role: string, mustChangePassword = false) => {
+    await type('#id', 'someone');
     await type('#pw', 'secret');
     submitButton().click();
-
     const req = http.expectOne(`${API_URL}/auth/login`);
-    expect(req.request.body).toEqual({ emailOrUsername: 'asha', password: 'secret' });
-    req.flush({ token: 't', expiresAt: '2030-01-01', user: { id: 2, email: 'a@b.c', username: 'asha', fullName: 'Asha Rao', role: 'Member' } });
+    expect(req.request.body).toEqual({ emailOrUsername: 'someone', password: 'secret' });
+    req.flush({ token: 't', expiresAt: '2030-01-01', user: { id: 2, email: 'a@b.c', username: 'someone', fullName: 'Some One', role, mustChangePassword } });
+  };
 
-    expect(navigate).toHaveBeenCalledWith('/');
+  it('submits credentials and goes to Issues on success', async () => {
+    await signInAs('Developer');
+    expect(navigate).toHaveBeenCalledWith('/issues');
+  });
+
+  it('sends HR straight to the Users page', async () => {
+    await signInAs('Hr');
+    expect(navigate).toHaveBeenCalledWith('/users');
+  });
+
+  it('sends someone with a temporary password to choose a new one first', async () => {
+    await signInAs('Manager', true);
+    expect(navigate).toHaveBeenCalledWith('/change-password');
   });
 
   it('shows the server message and re-enables the button after a failed login', async () => {
@@ -80,7 +92,8 @@ describe('Login', () => {
     expect(root().querySelector('[role=alert]')?.textContent).toContain('Cannot reach the server');
   });
 
-  it('links to the registration page', () => {
-    expect(root().querySelector('a[href="/register"]')).toBeTruthy();
+  it('has no sign-up link: accounts are created by HR', () => {
+    expect(root().querySelector('a[href="/register"]')).toBeNull();
+    expect(root().textContent).toContain('Accounts are created by HR');
   });
 });

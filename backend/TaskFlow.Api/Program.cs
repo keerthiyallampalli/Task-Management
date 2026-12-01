@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -46,6 +47,29 @@ builder.Services
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
             ClockSkew = TimeSpan.FromMinutes(1)
         };
+
+        // The token proves who the caller is, but their role and "must change password" state are read fresh
+        // from the database on every request. That way a role change by HR (or a password reset) takes effect
+        // immediately, and a token for a deleted user stops working.
+        o.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async ctx =>
+            {
+                var idText = ctx.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (!int.TryParse(idText, out var userId)) { ctx.Fail("Invalid token."); return; }
+
+                var db = ctx.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                var current = await db.Users.AsNoTracking().Where(u => u.Id == userId)
+                    .Select(u => new { u.Role, u.MustChangePassword }).FirstOrDefaultAsync();
+                if (current is null) { ctx.Fail("User no longer exists."); return; }
+
+                var identity = (ClaimsIdentity)ctx.Principal!.Identity!;
+                foreach (var claim in identity.FindAll(ClaimTypes.Role).ToList()) identity.RemoveClaim(claim);
+                foreach (var claim in identity.FindAll(JwtTokenService.PasswordChangeClaim).ToList()) identity.RemoveClaim(claim);
+                identity.AddClaim(new Claim(ClaimTypes.Role, current.Role.ToString()));
+                if (current.MustChangePassword) identity.AddClaim(new Claim(JwtTokenService.PasswordChangeClaim, "1"));
+            }
+        };
     });
 builder.Services.AddAuthorization();
 
@@ -62,18 +86,50 @@ if (app.Environment.IsDevelopment()) app.MapOpenApi();
 // Development always migrates and seeds. Elsewhere it is opt-in:
 //   Database__MigrateOnStartup=true   apply EF migrations when the app starts
 //   Database__SeedDemoData=true       create the demo users/project (shared demo password; do not enable on a public site)
+//   Bootstrap__AdminUsername / Bootstrap__AdminEmail / Bootstrap__AdminPassword
+//                                     creates the first Admin when the database has no users (there is no public
+//                                     sign-up); that admin must choose a new password at first sign-in
 var migrate = app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup");
 var seed = app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:SeedDemoData");
-if (migrate || seed)
+var bootstrapPassword = app.Configuration["Bootstrap:AdminPassword"];
+if (migrate || seed || !string.IsNullOrWhiteSpace(bootstrapPassword))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     if (migrate) await db.Database.MigrateAsync();
     if (seed) await DbSeeder.SeedAsync(db);
+    if (!string.IsNullOrWhiteSpace(bootstrapPassword))
+    {
+        if (bootstrapPassword.Length < 8) throw new InvalidOperationException("Bootstrap:AdminPassword must be at least 8 characters.");
+        var created = await DbSeeder.BootstrapAdminAsync(db,
+            app.Configuration["Bootstrap:AdminUsername"] ?? "admin",
+            app.Configuration["Bootstrap:AdminEmail"] ?? "admin@example.com",
+            bootstrapPassword);
+        if (created) app.Logger.LogInformation("Created the first Admin account from Bootstrap settings.");
+    }
 }
 
 app.UseCors("frontend");
 app.UseAuthentication();
+
+// A user who still has a temporary password may only change it (or read their own profile) until they do.
+app.Use(async (ctx, next) =>
+{
+    if (ctx.User.Identity?.IsAuthenticated == true && ctx.User.HasClaim(JwtTokenService.PasswordChangeClaim, "1"))
+    {
+        var path = ctx.Request.Path.Value ?? "";
+        var allowed = path.Equals("/api/auth/change-password", StringComparison.OrdinalIgnoreCase)
+                      || path.Equals("/api/auth/me", StringComparison.OrdinalIgnoreCase);
+        if (!allowed)
+        {
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await ctx.Response.WriteAsJsonAsync(new { code = "PASSWORD_CHANGE_REQUIRED", message = "You must change your temporary password first." });
+            return;
+        }
+    }
+    await next();
+});
+
 app.UseAuthorization();
 app.MapControllers();
 

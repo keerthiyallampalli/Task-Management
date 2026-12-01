@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './auth.service';
+import { ROLE_LABELS } from './roles';
 
 @Component({
   selector: 'app-shell',
@@ -13,15 +14,23 @@ import { AuthService } from './auth.service';
           @if (!collapsed()) { <span class="brand-name">TaskFlow</span> }
         </div>
         <nav>
-          <a routerLink="/issues" routerLinkActive="active"><span class="ico">&#10003;</span>@if (!collapsed()) { Issues }</a>
-          <a routerLink="/boards" routerLinkActive="active"><span class="ico">&#9638;</span>@if (!collapsed()) { Agile Boards }</a>
-          <a routerLink="/timesheets" routerLinkActive="active"><span class="ico">&#9719;</span>@if (!collapsed()) { Timesheets }</a>
+          @if (auth.usesProjects()) {
+            <a routerLink="/issues" routerLinkActive="active"><span class="ico">&#10003;</span>@if (!collapsed()) { Issues }</a>
+            <a routerLink="/boards" routerLinkActive="active"><span class="ico">&#9638;</span>@if (!collapsed()) { Agile Boards }</a>
+            <a routerLink="/timesheets" routerLinkActive="active"><span class="ico">&#9719;</span>@if (!collapsed()) { Timesheets }</a>
+          }
+          @if (auth.canManageUsers()) {
+            <a routerLink="/users" routerLinkActive="active"><span class="ico">&#9786;</span>@if (!collapsed()) { Users }</a>
+          }
         </nav>
         <div class="spacer"></div>
         <div class="user">
           <span class="avatar">{{ auth.initials() }}</span>
           @if (!collapsed()) {
-            <span class="uname">{{ auth.user()?.fullName }}</span>
+            <span class="who">
+              <span class="uname">{{ auth.user()?.fullName }}</span>
+              <span class="role">{{ roleLabel() }}</span>
+            </span>
             <button class="link" (click)="auth.logout()" title="Sign out">Sign out</button>
           }
         </div>
@@ -49,13 +58,21 @@ import { AuthService } from './auth.service';
     .user { display: flex; align-items: center; gap: 10px; padding: 10px 8px; flex-wrap: wrap; }
     .avatar { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
       background: #a855f7; color: #fff; font-size: 13px; font-weight: 600; }
-    .uname { font-size: 14px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    .uname { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .role { font-size: 11px; color: #b9aee0; }
     .link { background: none; border: 0; color: #b9aee0; cursor: pointer; font-size: 13px; padding: 6px 8px; text-align: left; }
     .link:hover { color: #fff; }
     .content { overflow: auto; background: #1b1a24; }
   `,
 })
-export class Shell {
+export class Shell implements OnInit {
   protected auth = inject(AuthService);
+
+  ngOnInit(): void {
+    // pick up a role change made by HR since this person last signed in (errors are handled by the interceptor)
+    this.auth.refresh().subscribe({ error: () => undefined });
+  }
   protected collapsed = signal(false);
+  protected roleLabel = computed(() => (this.auth.role() ? ROLE_LABELS[this.auth.role()!] : ''));
 }
