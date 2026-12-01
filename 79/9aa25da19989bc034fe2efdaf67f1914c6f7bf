@@ -1,0 +1,75 @@
+.gitignore
+  s_3d75e918ecfd11::t_1b0a6bca1ebcb0 1-18
+backend/TaskFlow.Api/Controllers/WeatherForecastController.cs
+  s_3d75e918ecfd11::t_1dcb84655d01ec 1-25
+backend/TaskFlow.Api/Program.cs
+  s_3d75e918ecfd11::t_e22910aa5448b3 1-23
+backend/TaskFlow.Api/Properties/launchSettings.json
+  s_3d75e918ecfd11::t_c1b6290b5211db 1-23
+backend/TaskFlow.Api/TaskFlow.Api.csproj
+  s_3d75e918ecfd11::t_3da62f5f79c6f2 1-18
+backend/TaskFlow.Api/TaskFlow.Api.http
+  s_3d75e918ecfd11::t_e76a87a3146f09 1-6
+backend/TaskFlow.Api/WeatherForecast.cs
+  s_3d75e918ecfd11::t_b80a2c7a3d21a1 1-12
+backend/TaskFlow.Api/appsettings.Development.json
+  s_3d75e918ecfd11::t_0f1822e1e2f68d 1-8
+backend/TaskFlow.Api/appsettings.json
+  s_3d75e918ecfd11::t_87d1ab404034a4 1-9
+backend/TaskFlow.Core/TaskFlow.Core.csproj
+  s_3d75e918ecfd11::t_587dbef1a16094 1-9
+backend/TaskFlow.Infrastructure/TaskFlow.Infrastructure.csproj
+  s_3d75e918ecfd11::t_a8801271d9487d 1-13
+backend/TaskFlow.slnx
+  s_3d75e918ecfd11::t_4c31867035b1a3 1-5
+frontend/.editorconfig
+  s_3d75e918ecfd11::t_e9b78adca5e13b 1-17
+frontend/.gitignore
+  s_3d75e918ecfd11::t_a0016bdf9aeadb 1-44
+frontend/.prettierrc
+  s_3d75e918ecfd11::t_8ba9fe65ed68af 1-12
+frontend/angular.json
+  s_3d75e918ecfd11::t_76ec36dc9efd3c 1-78
+frontend/package-lock.json
+  s_3d75e918ecfd11::t_0649018f2a0a0f 1-7691
+frontend/package.json
+  s_3d75e918ecfd11::t_f660d60038ebab 1-32
+frontend/src/app/app.config.ts
+  s_3d75e918ecfd11::t_8d1f4be05fc6df 1-10
+frontend/src/app/app.html
+  s_3d75e918ecfd11::t_edd1761e9a3614 1-344
+frontend/src/app/app.routes.ts
+  s_3d75e918ecfd11::t_55116aacbba5f9 1-3
+frontend/src/app/app.spec.ts
+  s_3d75e918ecfd11::t_6c50d3b027cb9b 1-24
+frontend/src/app/app.ts
+  s_3d75e918ecfd11::t_fafd57a6ad7bf0 1-12
+frontend/src/index.html
+  s_3d75e918ecfd11::t_31b73547b11deb 1-13
+frontend/src/main.ts
+  s_3d75e918ecfd11::t_c9bea995c06a60 1-6
+frontend/src/styles.scss
+  s_3d75e918ecfd11::t_9c5f45dd53dc45 1
+frontend/tsconfig.app.json
+  s_3d75e918ecfd11::t_d51b15fb65a835 1-14
+frontend/tsconfig.json
+  s_3d75e918ecfd11::t_ffebfc652de8eb 1-31
+frontend/tsconfig.spec.json
+  s_3d75e918ecfd11::t_85211ddaab48d9 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "799aa25da19989bc034fe2efdaf67f1914c6f7bf",
+  "prompts": {},
+  "sessions": {
+    "s_3d75e918ecfd11": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c2311dc9-7261-436a-a989-2b063300222b",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Srilakshmi Gudavarthi <sgudavarthi@webmd.net>"
+    }
+  }
+}
