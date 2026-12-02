@@ -63,7 +63,7 @@ taskflow/
 │  ├─ TaskFlow.Core/            Entities/, Enums/, Dtos/
 │  └─ TaskFlow.Tests/           integration + unit tests
 ├─ frontend/src/app/            core/, features/{auth,issues,board,timesheets}
-├─ docs/                        screenshots, interview notes
+├─ docs/                        screenshots and setup guide
 └─ docker-compose.yml           MySQL for local development
 ```
 
@@ -376,5 +376,3 @@ Run the API container locally to check it: `docker build -t taskflow-api backend
 - Tags, workgroups and server-side saved searches are not built (the saved searches in the UI are fixed presets).
 - No browser end-to-end tests; the board is verified through component tests and manual runs.
 - Controllers query `AppDbContext` directly; a service layer would be the next step if the logic grows.
-
-More background for explaining the project: [docs/INTERVIEW_NOTES.md](docs/INTERVIEW_NOTES.md).
