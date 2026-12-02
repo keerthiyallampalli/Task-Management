@@ -132,10 +132,35 @@ Notes: a Manager can also own projects (the person who creates a project is its 
 and cannot be added to one. Nobody can change their own role. New accounts and password resets use a **temporary
 password**: the person can only change it (`POST /api/auth/change-password`) until they have chosen their own.
 
+## Database schema
+
+MySQL, created from EF Core migrations (`backend/TaskFlow.Infrastructure/Migrations`). Enums are stored as text.
+
+| Table | Key columns | Relationships and rules |
+|---|---|---|
+| `Users` | Id, Email (unique), Username (unique), FullName, PasswordHash, **Role**, MustChangePassword, CreatedAt | Role is Developer, Manager, Owner, Hr or Admin |
+| `Projects` | Id, Key (unique, max 10), Name, Description, OwnerId | Owner is a user (restrict delete) |
+| `ProjectMembers` | (ProjectId, UserId) composite key | Many-to-many users to projects; cascades |
+| `Boards` | Id, ProjectId, Name | A project has boards (cascade) |
+| `Sprints` | Id, BoardId, Name, StartDate, EndDate, Status | Status is Planned, Active or Completed |
+| `Issues` | Id, ProjectId, **Number** (unique per project), Title, Description, Type, Priority, State, AssigneeId, ReporterId, SprintId, EstimateMinutes, DueDate, IsStarred, CreatedAt, UpdatedAt | Assignee and Sprint are set null when deleted; Reporter is restrict. Indexes: (ProjectId, Number) unique, (SprintId, State), AssigneeId |
+| `Comments` | Id, IssueId, AuthorId, Body, CreatedAt | Cascade with the issue |
+| `WorkItems` | Id, IssueId, UserId, WorkDate, DurationMinutes, WorkType, Description | Time log entries; index (UserId, WorkDate) |
+| `Tags`, `IssueTags` | Tag: Name (unique), Color. IssueTag: (IssueId, TagId) | Tables exist; no screen uses tags yet |
+| `SavedSearches` | Id, UserId, Name, QueryJson | Table exists; saved searches are not built yet |
+
+```
+Users 1──* Projects (owner)        Projects 1──* Boards 1──* Sprints
+Users *──* Projects (ProjectMembers)   Projects 1──* Issues *──1 Sprints (optional)
+Issues 1──* Comments               Issues 1──* WorkItems *──1 Users
+Issues *──* Tags (IssueTags)       Issues: reporter, assignee (optional) -> Users
+```
+
 ## Getting started (after you clone)
 
-Prerequisites: Git, the .NET 9 SDK, a current Node LTS (built and tested with Node 24) and Docker Desktop (for MySQL).
-No database setup is needed: Docker creates MySQL, and the API creates the tables and your first account on its first start.
+Prerequisites: Git, the .NET 9 SDK, a current Node LTS (built and tested with Node 24) and MySQL 8, either through
+Docker Desktop (easiest) or installed directly (step 2b).
+No table setup is needed: the API creates the tables and your first account on its first start.
 
 **1. Get the code**
 
@@ -162,6 +187,23 @@ cd Task-Management
   `.env` is git-ignored, so your password is never committed. Real environment variables override it.
 - *Demo accounts:* skip this step. Without a `.env` file, Development mode seeds five demo accounts and a sample
   project (see **Demo data** below).
+
+**2b. No Docker? Use your own MySQL 8.** Install MySQL Community Server 8.x (the Windows MySQL Installer is fine) and
+remember the root password. In a MySQL shell (`mysql -u root -p`) create a database and a user for the app:
+
+```
+CREATE DATABASE taskflow CHARACTER SET utf8mb4;
+CREATE USER 'taskflow'@'localhost' IDENTIFIED BY 'choose_a_password';
+GRANT ALL PRIVILEGES ON taskflow.* TO 'taskflow'@'localhost';
+```
+
+Then add this line to `.env` (it overrides the Docker default in `appsettings.Development.json`):
+
+```
+ConnectionStrings__Default=Server=localhost;Port=3306;Database=taskflow;User=taskflow;Password=choose_a_password
+```
+
+Skip `docker compose up -d` in the next step. The API creates all the tables on its first start.
 
 **3. Start MySQL, the API and the frontend** (three terminals, from the repo root)
 
