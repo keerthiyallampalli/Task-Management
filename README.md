@@ -132,27 +132,79 @@ Notes: a Manager can also own projects (the person who creates a project is its 
 and cannot be added to one. Nobody can change their own role. New accounts and password resets use a **temporary
 password**: the person can only change it (`POST /api/auth/change-password`) until they have chosen their own.
 
-## Getting started
+## Getting started (after you clone)
 
-Prerequisites: .NET 9 SDK, a current Node LTS (built and tested with Node 24), Docker (for MySQL).
+Prerequisites: Git, the .NET 9 SDK, a current Node LTS (built and tested with Node 24) and Docker Desktop (for MySQL).
+No database setup is needed: Docker creates MySQL, and the API creates the tables and your first account on its first start.
+
+**1. Get the code**
 
 ```
-# 1. Database (MySQL 8 on localhost:3306)
+git clone https://github.com/keerthiyallampalli/Task-Management.git
+cd Task-Management
+```
+
+**2. Choose your first account** (pick one)
+
+- *Your own HR account (recommended):* copy the template and fill in the four fields.
+
+  ```
+  Copy-Item .env.example .env          # PowerShell; use `cp .env.example .env` in bash
+  ```
+
+  ```
+  Bootstrap__Role=Hr
+  Bootstrap__AdminUsername=your_username
+  Bootstrap__AdminEmail=you@example.com
+  Bootstrap__AdminPassword=at-least-8-characters
+  ```
+
+  `.env` is git-ignored, so your password is never committed. Real environment variables override it.
+- *Demo accounts:* skip this step. Without a `.env` file, Development mode seeds five demo accounts and a sample
+  project (see **Demo data** below).
+
+**3. Start MySQL, the API and the frontend** (three terminals, from the repo root)
+
+```
+# MySQL 8 on localhost:3306
 docker compose up -d
 
-# 2. API: applies migrations and seeds demo data when ASPNETCORE_ENVIRONMENT=Development
+# API on http://localhost:5000 (creates the tables and your first account)
 cd backend
 $env:ASPNETCORE_ENVIRONMENT="Development"     # PowerShell; use `export ASPNETCORE_ENVIRONMENT=Development` in bash
 dotnet run --project TaskFlow.Api --urls http://localhost:5000
 
-# 3. Frontend
+# Frontend on http://localhost:4200
 cd frontend
 npm install
-npm start                                       # http://localhost:4200
+npm start
 ```
 
 If you created the container earlier with `docker run`, start it with `docker start taskflow-mysql` instead of
 `docker compose up` (the names would clash).
+
+**4. Sign in and set up your team** at http://localhost:4200
+
+1. Sign in with your first account (the `.env` values, or a demo account). You are asked to choose a new password.
+2. An **HR** account lands on **Users**. Click **New user**, give the person a name, username, email, a **role** and a
+   temporary password (the dialog can generate one; copy it, it is shown once). They choose their own at first sign-in.
+3. To work on tickets, sign in as a **Manager** (or Owner): **New project**, then **Agile Boards** to plan sprints,
+   **New issue** to create tickets, and **Timesheets** to log time. Developers work on issues in projects they belong to.
+4. HR can later change a person's role or reset their password from the same Users page.
+
+HR only manages accounts and sees no project data, so create a Manager or Developer account for yourself if you also
+want to try the boards. Adding a person to a project is currently done through the API
+(`POST /api/projects/{id}/members/{userId}`); the demo project already has its members.
+
+**Troubleshooting**
+
+| Problem | Fix |
+|---|---|
+| "Invalid credentials" | Use the username and the real password value, not a constant's name. With `.env`, use the values from your file. |
+| No account exists / nothing to sign in with | The API ran outside Development with no `.env`. Set `ASPNETCORE_ENVIRONMENT=Development` or fill in `.env`, then restart the API. |
+| `.env` changed but nothing happened | The first account is only created when the database has no users. Reset it with `docker compose down -v`, then start again. |
+| Port 3306 already in use | Stop the other MySQL, or change the port mapping in `docker-compose.yml` (and the port in the connection string). |
+| Using your own MySQL, not Docker | Set `ConnectionStrings__Default` (a commented line in `.env.example`); the API creates the tables itself. |
 
 **Demo data:** five demo accounts, one per role, plus the project `ATHENA` with three sprints and ten issues. Sign in
 with the username or `<name>@taskflow.local`:
@@ -167,7 +219,7 @@ with the username or `<name>@taskflow.local`:
 
 They all share the dev-only password `Password123!` (the value of the `DemoPassword` constant in
 `backend/TaskFlow.Infrastructure/Data/DbSeeder.cs`; type the value, not the constant's name). Demo accounts exist only
-when seeding is on (always in Development). To add real people, sign in as `hr` and use **Users → New user**.
+when seeding is on (in Development unless a `.env` first account is set). To add real people, sign in as `hr` and use **Users → New user**.
 
 **Configuration:** the connection string and JWT key for development live in
 `backend/TaskFlow.Api/appsettings.Development.json`. The values in `appsettings.json` are placeholders
@@ -178,7 +230,7 @@ production builds call `/api` on their own origin (`environment.production.ts`).
 ## Tests
 
 ```
-cd backend  && dotnet test TaskFlow.Tests          # 221 tests, ~35 s, no MySQL needed
+cd backend  && dotnet test TaskFlow.Tests          # 226 tests, ~35 s, no MySQL needed
 cd frontend && npm test -- --watch=false           # 207 tests, ~6 s
 ```
 

@@ -97,13 +97,13 @@ public static class DbSeeder
     /// Creates the first Admin account when the database has no users at all (there is no public sign-up).
     /// The admin must choose a new password at first sign-in. Returns true if an account was created.
     /// </summary>
-    public static async Task<bool> BootstrapAdminAsync(AppDbContext db, string username, string email, string password)
+    public static async Task<bool> BootstrapAdminAsync(AppDbContext db, string username, string email, string password, UserRole role = UserRole.Admin)
     {
         if (await db.Users.AnyAsync()) return false;
         db.Users.Add(new User
         {
-            Username = username.Trim().ToLowerInvariant(), Email = email.Trim().ToLowerInvariant(), FullName = "Administrator",
-            Role = UserRole.Admin, PasswordHash = BCrypt.Net.BCrypt.HashPassword(password), MustChangePassword = true
+            Username = username.Trim().ToLowerInvariant(), Email = email.Trim().ToLowerInvariant(), FullName = role == UserRole.Hr ? "HR" : "Administrator",
+            Role = role, PasswordHash = BCrypt.Net.BCrypt.HashPassword(password), MustChangePassword = true
         });
         await db.SaveChangesAsync();
         return true;

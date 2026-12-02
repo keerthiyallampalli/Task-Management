@@ -3,8 +3,13 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using TaskFlow.Api;
+using TaskFlow.Core.Enums;
 using TaskFlow.Infrastructure.Data;
 using TaskFlow.Infrastructure.Services;
+
+// Optional .env file (see .env.example): loaded before the host reads its configuration.
+DotEnv.Load(Directory.GetCurrentDirectory());
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -83,30 +88,36 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
 
-// Development always migrates and seeds. Elsewhere it is opt-in:
+// Development always migrates. Elsewhere it is opt-in:
 //   Database__MigrateOnStartup=true   apply EF migrations when the app starts
 //   Database__SeedDemoData=true       create the demo users/project (shared demo password; do not enable on a public site)
-//   Bootstrap__AdminUsername / Bootstrap__AdminEmail / Bootstrap__AdminPassword
-//                                     creates the first Admin when the database has no users (there is no public
-//                                     sign-up); that admin must choose a new password at first sign-in
-var migrate = app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup");
-var seed = app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:SeedDemoData");
+//   Bootstrap__AdminUsername / Bootstrap__AdminEmail / Bootstrap__AdminPassword / Bootstrap__Role (Hr or Admin)
+//                                     creates the first account when the database has no users (there is no public
+//                                     sign-up); that person must choose a new password at first sign-in
+// In Development the demo data is seeded unless a Bootstrap password is set, so a .env file gives you only your own account.
 var bootstrapPassword = app.Configuration["Bootstrap:AdminPassword"];
-if (migrate || seed || !string.IsNullOrWhiteSpace(bootstrapPassword))
+var hasBootstrap = !string.IsNullOrWhiteSpace(bootstrapPassword);
+var migrate = app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup");
+var seed = (app.Environment.IsDevelopment() && !hasBootstrap) || app.Configuration.GetValue<bool>("Database:SeedDemoData");
+if (migrate || seed || hasBootstrap)
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     if (migrate) await db.Database.MigrateAsync();
-    if (seed) await DbSeeder.SeedAsync(db);
-    if (!string.IsNullOrWhiteSpace(bootstrapPassword))
+    if (hasBootstrap)
     {
-        if (bootstrapPassword.Length < 8) throw new InvalidOperationException("Bootstrap:AdminPassword must be at least 8 characters.");
+        if (bootstrapPassword!.Length < 8) throw new InvalidOperationException("Bootstrap:AdminPassword must be at least 8 characters.");
+        var roleText = app.Configuration["Bootstrap:Role"];
+        var role = string.IsNullOrWhiteSpace(roleText) ? UserRole.Admin
+            : Enum.TryParse<UserRole>(roleText.Trim(), ignoreCase: true, out var parsed) && parsed is UserRole.Admin or UserRole.Hr ? parsed
+            : throw new InvalidOperationException("Bootstrap:Role must be Hr or Admin.");
         var created = await DbSeeder.BootstrapAdminAsync(db,
-            app.Configuration["Bootstrap:AdminUsername"] ?? "admin",
+            app.Configuration["Bootstrap:AdminUsername"] ?? (role == UserRole.Hr ? "hr" : "admin"),
             app.Configuration["Bootstrap:AdminEmail"] ?? "admin@example.com",
-            bootstrapPassword);
-        if (created) app.Logger.LogInformation("Created the first Admin account from Bootstrap settings.");
+            bootstrapPassword, role);
+        if (created) app.Logger.LogInformation("Created the first {Role} account from Bootstrap settings.", role);
     }
+    if (seed) await DbSeeder.SeedAsync(db);
 }
 
 app.UseCors("frontend");

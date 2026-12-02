@@ -39,6 +39,18 @@ public class BootstrapTests : IDisposable
     }
 
     [Fact]
+    public async Task CanBootstrapAnHrAccount_ThatCanSignInAndMustChangeThePassword()
+    {
+        var created = await DbSeeder.BootstrapAdminAsync(_db, "hr", "hr@example.com", "first-password-1", UserRole.Hr);
+
+        Assert.True(created);
+        var hr = await _db.Users.SingleAsync();
+        Assert.Equal(UserRole.Hr, hr.Role);
+        Assert.Equal("HR", hr.FullName);
+        Assert.True(hr.MustChangePassword);
+    }
+
+    [Fact]
     public async Task DoesNothing_WhenUsersAlreadyExist()
     {
         await DbSeeder.BootstrapAdminAsync(_db, "root", "root@example.com", "first-password-1");
