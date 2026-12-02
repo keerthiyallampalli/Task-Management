@@ -158,6 +158,9 @@ Issues *──* Tags (IssueTags)       Issues: reporter, assignee (optional) -> 
 
 ## Getting started (after you clone)
 
+> **Brand new to this, or on a fresh Windows computer?** Follow the step-by-step guide in [docs/SETUP.md](docs/SETUP.md). It starts
+> from nothing installed and has a check after every step. The summary below is for people who already have the tools.
+
 Prerequisites: Git, the .NET 9 SDK, a current Node LTS (built and tested with Node 24) and MySQL 8, either through
 Docker Desktop (easiest) or installed directly (step 2b).
 No table setup is needed: the API creates the tables and your first account on its first start.
@@ -188,22 +191,33 @@ cd Task-Management
 - *Demo accounts:* skip this step. Without a `.env` file, Development mode seeds five demo accounts and a sample
   project (see **Demo data** below).
 
-**2b. No Docker? Use your own MySQL 8.** Install MySQL Community Server 8.x (the Windows MySQL Installer is fine) and
-remember the root password. In a MySQL shell (`mysql -u root -p`) create a database and a user for the app:
+**2b. No Docker? Use your own MySQL 8.** Install MySQL Community Server 8.x (the Windows MySQL Installer, "Server only")
+and remember the root password you set. Then open a MySQL shell (`mysql -u root -p`) and create an **empty** database and a
+user for the app:
 
 ```
 CREATE DATABASE taskflow CHARACTER SET utf8mb4;
 CREATE USER 'taskflow'@'localhost' IDENTIFIED BY 'choose_a_password';
 GRANT ALL PRIVILEGES ON taskflow.* TO 'taskflow'@'localhost';
+EXIT;
 ```
 
-Then add this line to `.env` (it overrides the Docker default in `appsettings.Development.json`):
+**You do not create any tables.** The database stays empty until the API starts (see "How the tables get created" below).
+
+Then add this line to `.env` (it overrides the Docker default in `appsettings.Development.json`). The password must be the
+one you chose above:
 
 ```
 ConnectionStrings__Default=Server=localhost;Port=3306;Database=taskflow;User=taskflow;Password=choose_a_password
 ```
 
-Skip `docker compose up -d` in the next step. The API creates all the tables on its first start.
+Skip `docker compose up -d` in the next step.
+
+**How the tables get created:** nobody runs schema SQL by hand. When the API starts in Development mode it connects to the
+empty `taskflow` database and applies the EF Core migrations that are in the repo
+(`backend/TaskFlow.Infrastructure/Migrations`). That creates every table, key and index (see **Database schema**), and
+then creates your first account from `.env`. It only does this work once; later starts see the tables already exist.
+To check, run `USE taskflow; SHOW TABLES;` in MySQL after the first start.
 
 **3. Start MySQL, the API and the frontend** (three terminals, from the repo root)
 
@@ -211,7 +225,7 @@ Skip `docker compose up -d` in the next step. The API creates all the tables on 
 # MySQL 8 on localhost:3306
 docker compose up -d
 
-# API on http://localhost:5000 (creates the tables and your first account)
+# API on http://localhost:5000 (first start: creates all the tables, then your first account)
 cd backend
 $env:ASPNETCORE_ENVIRONMENT="Development"     # PowerShell; use `export ASPNETCORE_ENVIRONMENT=Development` in bash
 dotnet run --project TaskFlow.Api --urls http://localhost:5000
