@@ -1,0 +1,23 @@
+docs/SETUP.md
+  s_3d75e918ecfd11::t_ac27728a8afa71 1-264
+README.md
+  s_3d75e918ecfd11::t_563dd89ba03357 161-163,194-196,202,205-208,214-220,228
+docs/schema.sql
+  s_3d75e918ecfd11::t_09bb5bc53cdc18 1-178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "1e1a078d56dc02b0b8d965486f572f12f4e19a3a",
+  "prompts": {},
+  "sessions": {
+    "s_3d75e918ecfd11": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c2311dc9-7261-436a-a989-2b063300222b",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "keerthiyallampalli <keerthi.yallampalli@gmail.com>"
+    }
+  }
+}
