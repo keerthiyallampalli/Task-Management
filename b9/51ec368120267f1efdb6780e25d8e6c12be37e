@@ -1,0 +1,19 @@
+README.md
+  s_3d75e918ecfd11::t_932e27ee0548de 66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "b951ec368120267f1efdb6780e25d8e6c12be37e",
+  "prompts": {},
+  "sessions": {
+    "s_3d75e918ecfd11": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c2311dc9-7261-436a-a989-2b063300222b",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "keerthiyallampalli <keerthi.yallampalli@gmail.com>"
+    }
+  }
+}
