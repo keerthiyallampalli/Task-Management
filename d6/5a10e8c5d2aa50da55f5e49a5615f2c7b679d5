@@ -1,0 +1,38 @@
+README.md
+  s_3d75e918ecfd11::t_cab505097d9772 222,233
+  s_3d75e918ecfd11::t_1d99173f4b23d0 135,137-166,169,172,177,180,186-208
+.env.example
+  s_3d75e918ecfd11::t_05154d073dde1e 1-15
+.gitignore
+  s_3d75e918ecfd11::t_cb28be9d618f82 19-21
+backend/TaskFlow.Api/DotEnv.cs
+  s_3d75e918ecfd11::t_0d3bf207902664 1-47
+backend/TaskFlow.Api/Program.cs
+  s_3d75e918ecfd11::t_6ddf3cfd1dd392 6-7,11-13,91,94-97,99-102,107,109-113,115,117-118,120
+backend/TaskFlow.Infrastructure/Data/DbSeeder.cs
+  s_3d75e918ecfd11::t_b1d58e4210bcfa 100,105-106
+backend/TaskFlow.Tests/BootstrapTests.cs
+  s_3d75e918ecfd11::t_c13cb34acd7227 41-52
+backend/TaskFlow.Tests/DotEnvTests.cs
+  s_3d75e918ecfd11::t_4d7207cfffd1fc 1-71
+backend/TaskFlow.Tests/Infrastructure/TestSetup.cs
+  s_3d75e918ecfd11::t_035e0ec772e47a 1-11
+docs/INTERVIEW_NOTES.md
+  s_3d75e918ecfd11::t_824128d894bea1 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "d65a10e8c5d2aa50da55f5e49a5615f2c7b679d5",
+  "prompts": {},
+  "sessions": {
+    "s_3d75e918ecfd11": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c2311dc9-7261-436a-a989-2b063300222b",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "keerthiyallampalli <keerthi.yallampalli@gmail.com>"
+    }
+  }
+}
